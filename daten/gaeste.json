@@ -1,0 +1,60 @@
+[
+ {
+  "name": "Michael Schär",
+  "rolle": "Sportlicher Leiter, Lidl-Trek",
+  "satz": "Elfmal an der Tour de France, 2011 beim Gesamtsieg von Cadel Evans im Team.",
+  "folge": "be00123e-1fcb-4561-aaf3-e893aab28c5e"
+ },
+ {
+  "name": "Christoph Janssen",
+  "rolle": "Radprofi in China",
+  "satz": "Erzählt mit viel Humor, wie der Profiradsport in China wirklich läuft.",
+  "folge": "d147fd94-aa03-401c-82ea-24e106a306bd"
+ },
+ {
+  "name": "Steffi Häberlin",
+  "rolle": "Radprofi, SD Worx-Protime",
+  "danach": {
+   "ab": "2027-01-01",
+   "rolle": "Radprofi, Canyon//SRAM"
+  },
+  "satz": "Zweifache Schweizer Strassenmeisterin, die nebenbei Medizin studiert.",
+  "folge": "2c49912e-5479-4ea4-88e4-9eb586f177ac"
+ },
+ {
+  "name": "Silvan Dillier",
+  "rolle": "Radprofi, Alpecin-Premier Tech",
+  "satz": "Zweiter bei Paris–Roubaix 2018, Etappensieger am Giro und Helfer von Mathieu van der Poel.",
+  "folge": "6823bbdd-721b-4407-ad67-d77edcc2176d"
+ },
+ {
+  "name": "Claude Jaggi",
+  "rolle": "Schweizer Fernsehen",
+  "satz": "Brachte uns über Jahrzehnte die grossen Rennen ins Wohnzimmer.",
+  "folge": "fa918144-9164-4c4f-9a29-e9ece8f120a0"
+ },
+ {
+  "name": "Raphaël Vorpe",
+  "rolle": "Aus der Community",
+  "satz": "Langdistanz-Triathlet mit einer Schwäche für die ganz harten Rennen.",
+  "folge": "2dc4b527-0741-4944-86fc-014c1510d481"
+ },
+ {
+  "name": "Fabian Weiss",
+  "rolle": "Radprofi, Tudor Pro Cycling",
+  "satz": "Dreimal Schweizer U23-Meister im Zeitfahren, seit 2025 Profi.",
+  "folge": "84e9aeec-017a-478a-b383-a49e8ca7ad69"
+ },
+ {
+  "name": "Lynn Frutiger",
+  "rolle": "Aus der Community",
+  "satz": "Qualifizierte sich für die Ironman-⁠WM auf Hawaii und lief in Kona ins Ziel.",
+  "folge": "5a1a5827-245c-466c-88b8-ed2112398af2"
+ },
+ {
+  "name": "Mathias Flückiger",
+  "rolle": "Mountainbike-Profi, Thömus maxon",
+  "satz": "Olympia-Silber in Tokio und Sieg im Gesamtweltcup, beides 2021.",
+  "folge": "2da06c0f-c7a2-4fed-b877-bf6cdc728ebb"
+ }
+]
