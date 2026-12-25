@@ -1,17 +1,17 @@
 [
  {
   "name": "Micha",
-  "rolle": "Das Technik-Ass und der Schrauben-Professor",
+  "rolle": "Technik-Ass und Schrauben-Professor",
   "text": "Micha erklärt Velotechnik von A bis Z, und zwar so, dass man sie danach auch versteht. Wenn die Community eine Frage zum Material hat, landet sie bei ihm."
  },
  {
   "name": "Patrick",
-  "rolle": "Der Velo-Hipster und Gründer",
+  "rolle": "Velo-Hipster und Gründer",
   "text": "Selbst ernannt, versteht sich. Patrick fährt für Kaffee, Kuchen und gute Gesellschaft, und ab und zu doch mit Startnummer. Er hat das Gespür für Velo-Lifestyle, für Trends und für die Community."
  },
  {
   "name": "Aldo",
-  "rolle": "Der Nostalgiker und Radsport-Spezialist",
+  "rolle": "Nostalgiker und Radsport-Spezialist",
   "text": "Aldo war auf dem Weg zum Profi und führt seit über 30 Jahren sein Velogeschäft Schaller Radrennsport. Er kennt die Anekdoten von anno dazumal und weiss trotzdem genau, was im Rennen von gestern passiert ist."
  }
 ]
