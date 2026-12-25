@@ -19,7 +19,7 @@ export function titelTeilen(roh) {
 export function podcastLesen(xml) {
   const alle = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, x]) => {
     const roh = feld(x, 'title');
-    return { id: feld(x, 'guid'), roh, ...titelTeilen(roh), datum: new Date(feld(x, 'pubDate')).toISOString(), minuten: minuten(feld(x, 'itunes:duration')), link: feld(x, 'link') };
+    return { id: feld(x, 'guid'), roh, ...titelTeilen(roh), datum: new Date(feld(x, 'pubDate')).toISOString(), minuten: minuten(feld(x, 'itunes:duration')), link: feld(x, 'link'), beschreibung: x.match(/<description>([\s\S]*?)<\/description>/)?.[1] || '' };
   }).filter((f) => !/trailer/i.test(f.roh)).sort((a, b) => a.datum < b.datum ? 1 : -1);
   return alle.map((f, i) => ({ ...f, nummer: alle.length - i }));
 }

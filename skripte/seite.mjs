@@ -1,6 +1,6 @@
 import { WORT, ZEICHEN } from './zeichen.mjs';
 
-const L = {
+export const L = {
   spotify: 'https://open.spotify.com/show/3a8x0yugpm0LIKi7rREfAU',
   youtube: 'https://www.youtube.com/@G%C3%9CMMELERTALK',
   apple: 'https://podcasts.apple.com/ch/podcast/id1738610812',
@@ -8,16 +8,17 @@ const L = {
   mail: 'mailto:hallo@guemmelertalk.ch',
   partnerMail: 'mailto:hallo@guemmelertalk.ch?subject=Partnerschaft%20mit%20dem%20G%C3%BCmmeler%20Talk',
 };
-const ADRESSE = 'https://guemmelertalk.ch/';
+export const ADRESSE = 'https://guemmelertalk.ch/';
+export const PODCAST_ID = `${ADRESSE}#podcast`;
 // Solange die Seite nur unter der Testadresse läuft: nicht bei Google anzeigen. Beim Wechsel auf guemmelertalk.ch auf false setzen.
 const TESTPHASE = false;
-const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const datum = (d) => new Date(d).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' });
+export const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const datum = (d) => new Date(d).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' });
 // Für die Suche: ohne Akzente, ü und ue gleich. Dieselbe Regel steht unten im Browser-Teil.
 const falten = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([aou])e/g, '$1');
 const z = (n) => `<svg class="z" aria-hidden="true" viewBox="0 0 24 24">${ZEICHEN[n]}</svg>`;
 const wort = `<svg class="wort" viewBox="12 121 110 26" role="img" aria-label="Gümmeler Talk">${WORT}</svg>`;
-const knopf = (text, href, art = '', zeichen = '') => `<a class="knopf ${art}" href="${e(href)}"${/^http/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${zeichen ? z(zeichen) : ''}<span>${text}</span></a>`;
+export const knopf = (text, href, art = '', zeichen = '') => `<a class="knopf ${art}" href="${e(href)}"${/^http/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${zeichen ? z(zeichen) : ''}<span>${text}</span></a>`;
 
 const pfeil = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>';
 // Mit der Maus zeigt Überfahren das Foto und ein Klick führt zur Beschreibung. Mit dem Finger wechselt Antippen nur das Bild, der Knopf «Über mich» führt weiter.
@@ -25,7 +26,7 @@ const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><
 
 const partner = (p) => `<li><a class="logo" href="${e(p.url)}" target="_blank" rel="sponsored noopener" aria-label="Webseite von ${e(p.name)}">${p.logo ? `<img class="${p.art || ''}" src="bilder/${e(p.logo)}" alt="${e(p.name)}" style="height:${p.hoehe}px">` : `<b>${e(p.name)}</b>`}</a><p>${e(p.text)}</p><div>${p.links.map(([t, u]) => `<a href="${e(u)}" target="_blank" rel="sponsored noopener">${e(t)}</a>`).join('')}</div></li>`;
 
-const film = (f) => f.video
+export const film = (f) => f.video
   ? `<div class="film" data-video="${e(f.video)}"><button type="button"><img src="https://i.ytimg.com/vi/${e(f.video)}/maxresdefault.jpg" alt="" referrerpolicy="no-referrer"><span><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg>Video abspielen</span></button></div>`
   : `<div class="film"><img src="bilder/gruppe.webp" alt="Micha, Patrick und Aldo im Podcast-Studio"></div>`;
 
@@ -42,17 +43,17 @@ const projekt = (p, folgen) => {
 
 const portraet = (m) => `<article id="${e(m.name.toLowerCase())}"><img src="bilder/${e(m.name.toLowerCase())}.webp" alt="${e(m.name)}" loading="lazy"><h3>${e(m.name)}</h3><p class="rolle">${e(m.rolle).replace(/\S+-\S+/g, '<span style="white-space:nowrap">$&</span>')}</p><p>${e(m.text)}</p></article>`;
 
-const kopf = ({ titel, beschreibung, datei = '', ld }) => `<!doctype html>
+export const kopf = ({ titel, beschreibung, datei = '', ld, bild = `${ADRESSE}bilder/teilen.jpg`, art = 'website', verbergen = false }) => `<!doctype html>
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${e(titel)}</title>
 <meta name="description" content="${e(beschreibung)}">
-${TESTPHASE ? '<meta name="robots" content="noindex,nofollow">\n' : ''}<link rel="canonical" href="${ADRESSE}${datei}">
-<meta property="og:type" content="website"><meta property="og:title" content="${e(titel)}"><meta property="og:description" content="${e(beschreibung)}"><meta property="og:url" content="${ADRESSE}${datei}"><meta property="og:image" content="${ADRESSE}bilder/teilen.jpg"><meta name="twitter:card" content="summary_large_image">
+${TESTPHASE || verbergen ? '<meta name="robots" content="noindex">\n' : '<meta name="robots" content="max-image-preview:large">\n'}<link rel="canonical" href="${ADRESSE}${datei}">
+<meta property="og:site_name" content="Gümmeler Talk"><meta property="og:locale" content="de_CH"><meta property="og:type" content="${art}"><meta property="og:title" content="${e(titel)}"><meta property="og:description" content="${e(beschreibung)}"><meta property="og:url" content="${ADRESSE}${datei}"><meta property="og:image" content="${e(bild)}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#efeadd">
-<link rel="icon" href="bilder/baer.svg" type="image/svg+xml">
+<link rel="icon" href="bilder/symbol.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="bilder/symbol.png">
 <link rel="alternate" type="application/rss+xml" title="Gümmeler Talk" href="https://anchor.fm/s/e9ae1778/podcast/rss">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
@@ -99,7 +100,7 @@ h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .karte{display:flex;flex-direction:column;justify-content:space-between;gap:36px;min-height:240px;padding:22px;text-decoration:none;background:#fff;color:var(--k)}
 .karte.f0{background:var(--k);color:var(--c)}.karte.f1{background:var(--l)}.karte strong{display:block;font-size:22px;line-height:1.15}.karte .oben{display:flex;justify-content:space-between;font-weight:600}.karte .tag{display:block;margin-top:12px}
 @media (max-width:1000px){.karten{grid-template-columns:minmax(0,1fr);gap:12px}.karte{min-height:0;gap:14px;padding:18px 20px 20px}.karte .tag{margin-top:8px}}
-.mehr{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}.mehr button{background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.mehr{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}.mehr .alle,.worum{display:inline-flex;align-items:center;min-height:44px;font-weight:700}.worum{margin-top:6px}.mehr button{background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .team>img{width:100%;height:clamp(280px,56vw,860px);object-fit:cover;object-position:50% 30%}.team>div{padding:40px var(--rand) 64px;display:flex;flex-wrap:wrap;gap:20px 64px}.team h2{flex:1 1 480px;font-size:clamp(30px,4.2vw,62px)}.team .text{flex:1 1 380px;max-width:58ch;font-size:18px}.team p+p{margin-top:16px}
 .team>.koepfe{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 20px;padding-top:0;padding-bottom:80px}.koepfe img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;background:#1b1d15}.koepfe h3{margin:18px 0 0;font-size:clamp(24px,2.4vw,36px);line-height:1.1}.team .rolle{color:var(--l);font-weight:700;margin:4px 0 0}.team .koepfe .rolle+p{margin-top:10px;max-width:44ch}.koepfe article{scroll-margin-top:24px}
 @media (min-width:761px){.team>.koepfe{gap:0 20px}.koepfe article{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}}
@@ -130,6 +131,12 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 .gaeste a span{text-wrap:balance}.gaeste a .rolle{margin:0;font-size:15px}.gaeste a:hover .rolle,.gaeste a:focus-visible .rolle{color:inherit}.gaeste strong{font-family:Archivo,'Arial Black',sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.01em;font-size:min(1.95vw,28px);line-height:1.1}
 @media (max-width:1120px){.gaeste strong{font-size:22px}.gaeste ul{grid-template-columns:minmax(0,1fr);gap:0;margin-top:24px}.gaeste a{padding:18px 0;border:0;border-top:2px solid #3a3d31;gap:4px}.gaeste a:hover{background:none;color:inherit}.gaeste a:hover .rolle{color:var(--l)}}
 @media (max-width:760px){.etappen li{grid-template-columns:minmax(0,1fr)}}
+.folge{padding-bottom:clamp(40px,5vw,72px)}.folge h1,.liste h1{max-width:24ch;font-size:clamp(30px,4.8vw,72px);hyphens:auto;overflow-wrap:break-word}.folge .pfad{display:inline-flex;align-items:center;min-height:44px;font-weight:700}.folge .marke{margin:14px 0 12px;font-weight:600}.folge .zusatz{margin-top:14px;font-weight:600;font-size:clamp(19px,1.7vw,25px)}.folge .knoepfe{margin-top:28px}
+.inhalt{display:flex;flex-wrap:wrap;gap:48px clamp(32px,6vw,96px);padding:clamp(48px,6vw,88px) var(--rand)}.inhalt>div{flex:1 1 440px;min-width:0;max-width:68ch;font-size:18px}.inhalt h2{font-size:clamp(24px,2.4vw,36px);margin-bottom:20px}.inhalt h3{margin:28px 0 0;font-size:20px;line-height:1.25}.inhalt p{margin-top:14px}.inhalt h2+p{margin-top:0}.inhalt ul{margin:14px 0 0;padding-left:1.1em}.inhalt li{margin-top:6px}
+.inhalt .kapitel{list-style:none;margin:0;padding:0}.kapitel li{margin:0;border-top:2px solid var(--k)}.kapitel a,.kapitel div{display:grid;grid-template-columns:5.2em minmax(0,1fr);padding:12px 0;text-decoration:none}.kapitel time{font-weight:700;font-variant-numeric:tabular-nums}
+.weiter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:0 var(--rand) clamp(56px,7vw,104px)}.weiter .karte{min-height:0}
+.liste h2{margin:clamp(40px,5vw,72px) 0 12px}.liste ul{list-style:none;margin:0;padding:0}.liste li{border-top:2px solid var(--k)}.liste li a{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;padding:14px 0;text-decoration:none}.liste strong{font-size:19px;line-height:1.3}
+@media (max-width:760px){.weiter{grid-template-columns:minmax(0,1fr)}.liste li a{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.marke-oben img{height:64px}.film button span{left:20px;bottom:16px;min-height:48px;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fahrer .foto{transition:none}}
 </style>
@@ -137,23 +144,26 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 <body>
 <header><a class="marke-oben" href="./" aria-label="Gümmeler Talk, zur Startseite"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="./#folgen">Folgen</a><a href="./#team">Über uns</a><a href="./#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="${L.partnerMail}">Partner werden</a></nav></header>`;
 
-const fuss = () => `<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div><p class="klein"><a href="geschichte.html">Unsere Geschichte</a><a href="impressum.html">Impressum und Datenschutz</a><a href="https://soulstatik-media.com" target="_blank" rel="noopener">Fotos: Shawn White</a></p></footer>`;
+export const fuss = () => `<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div><p class="klein"><a href="folgen/">Alle Folgen</a><a href="geschichte.html">Unsere Geschichte</a><a href="impressum.html">Impressum und Datenschutz</a><a href="https://soulstatik-media.com" target="_blank" rel="noopener">Fotos: Shawn White</a></p></footer>`;
 
 export function seite(folgen, partnerListe, projekte = [], team = [], gaeste = [], werdegang = null, heute = new Date().toISOString().slice(0, 10)) {
   const gast = (g) => { const f = folgen.find((x) => x.id === g.folge); return `<li><a href="${e(f ? f.link : L.spotify)}" target="_blank" rel="noopener"><span class="rolle">${e(g.danach && heute >= g.danach.ab ? g.danach.rolle : g.rolle)}</span><strong>${e(g.name)}</strong><span>${e(g.satz)}</span></a></li>`; };
   const n = folgen[0], anzahl = folgen.length, stunden = Math.round(folgen.reduce((s, f) => s + f.minuten, 0) / 60);
-  const beschreibung = `Der Mundart-Podcast rund ums Rennvelo: Rennen, Profis, Technik, Gravel und Jedermann-Rennen. Jeden Donnerstag neu mit Aldo, Micha und Patrick. Neueste Folge: ${n.titel}.`;
-  const ld = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: 'Gümmeler Talk', url: ADRESSE, inLanguage: 'gsw', webFeed: 'https://anchor.fm/s/e9ae1778/podcast/rss', sameAs: [L.spotify, L.youtube, L.apple, L.instagram] };
-  return `${kopf({ titel: 'Gümmeler Talk – der Mundart-Podcast rund ums Rennvelo', beschreibung, ld })}
+  const beschreibung = 'Der Schweizer Radsport-Podcast auf Mundart: Profis, Rennen, Rennvelo-Technik und Gravel. Jeden Donnerstag neu mit Aldo, Micha und Patrick.';
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebSite', '@id': `${ADRESSE}#webseite`, name: 'Gümmeler Talk', alternateName: ['Guemmeler Talk', 'guemmelertalk.ch'], url: ADRESSE, inLanguage: 'de-CH', publisher: { '@id': `${ADRESSE}#team` } },
+    { '@type': 'Organization', '@id': `${ADRESSE}#team`, name: 'Gümmeler Talk', url: ADRESSE, logo: `${ADRESSE}bilder/symbol.png`, email: 'hallo@guemmelertalk.ch', sameAs: [L.spotify, L.youtube, L.apple, L.instagram] },
+    { '@type': 'PodcastSeries', '@id': PODCAST_ID, name: 'Gümmeler Talk', description: beschreibung, url: ADRESSE, image: `${ADRESSE}bilder/teilen.jpg`, inLanguage: 'gsw', genre: 'Radsport', webFeed: 'https://anchor.fm/s/e9ae1778/podcast/rss', author: { '@id': `${ADRESSE}#team` }, sameAs: [L.spotify, L.youtube, L.apple] }] };
+  return `${kopf({ titel: 'Gümmeler Talk – Schweizer Radsport-Podcast auf Mundart', beschreibung, ld })}
 <main>
 <section><div class="start"><h1>Der Mundart-Podcast rund ums Rennvelo</h1><p>Jeden Donnerstag reden Aldo, Micha und Patrick über Rennen, Profis und Material, über Gravel und Jedermann-Rennen. Mit Fachwissen, Humor und der einen oder anderen Anekdote.</p></div>
 <div class="fahrerfeld">${fahrer('Aldo', '50% 45%')}${fahrer('Micha', '50% 20%')}${fahrer('Patrick', '60% 20%')}</div></section>
-<section class="dunkel" id="neu"><div class="neu"><div><p class="marke">Neueste Folge, ${datum(n.datum)}, ${n.minuten} Minuten</p><h2>${e(n.titel)}</h2>${n.zusatz ? `<p class="zusatz">${e(n.zusatz)}</p>` : ''}</div><div class="knoepfe">${knopf('Folge hören', n.link, 'lime', 'sp')}${knopf('YouTube', n.video ? `https://www.youtube.com/watch?v=${n.video}` : L.youtube, '', 'yt')}${knopf('Apple Podcasts', L.apple, '', 'ap')}</div></div>
+<section class="dunkel" id="neu"><div class="neu"><div><p class="marke">Neueste Folge, ${datum(n.datum)}, ${n.minuten} Minuten</p><h2>${e(n.titel)}</h2>${n.zusatz ? `<p class="zusatz">${e(n.zusatz)}</p>` : ''}${n.slug ? `<a class="worum" href="folgen/${n.slug}/">Worum es in der Folge geht</a>` : ''}</div><div class="knoepfe">${knopf('Folge hören', n.link, 'lime', 'sp')}${knopf('YouTube', n.video ? `https://www.youtube.com/watch?v=${n.video}` : L.youtube, '', 'yt')}${knopf('Apple Podcasts', L.apple, '', 'ap')}</div></div>
 ${film(n)}</section>
 <section class="dunkel partner" id="unsere-partner"><h2>Unsere Partner</h2><ul>${partnerListe.map(partner).join('')}</ul></section>
 <section class="folgen" id="folgen"><div class="kopf"><h2>${anzahl} Folgen zum Nachhören</h2><label class="suche">Folge suchen<input id="suche" type="search" placeholder="Gast, Rennen oder Thema" autocomplete="off"></label></div>
 <div class="karten">${folgen.map(karte).join('\n')}</div>
-<div class="mehr"><button class="knopf" type="button" id="mehr">Mehr Folgen zeigen</button><p id="stand" role="status"></p></div></section>
+<div class="mehr"><button class="knopf" type="button" id="mehr">Mehr Folgen zeigen</button><a class="alle" href="folgen/">Alle Folgen mit Beschreibung</a><p id="stand" role="status"></p></div></section>
 <section class="dunkel team" id="team"><img src="bilder/gruppe.webp" srcset="bilder/gruppe-klein.webp 1000w,bilder/gruppe.webp 2200w" sizes="100vw" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"><div><h2>Drei Mann in der Fluchtgruppe</h2><div class="text"><p>Seit Dezember 2023 dreht sich im Gümmeler Talk alles ums Rennvelo und was sonst noch einen Dropbar hat. Was ist im Rennen wirklich passiert? Welches Material taugt etwas? Und wie lebt es sich als Profi?</p><p>Darüber reden wir zu dritt und mit Gästen, die es wissen, und zwar querbeet: mit Profis, mit Stimmen vom Schweizer Fernsehen und mit Leuten aus der Community.</p><p>Vor allem aber sind wir selbst grosse Velofans. Darum geht es auch um Gravel, Jedermann-Rennen und ganz normale Ausfahrten.</p></div></div><div class="koepfe">${team.map(portraet).join('\n')}</div><div class="boygroup"><blockquote>«Und zusammen sind wir eine Boygroup.»</blockquote><p>Das sagt Aldo bei jeder Gelegenheit.</p></div>${werdegang ? `<div class="werdegang" id="geschichte"><h2>Wie alles anfing</h2><ol>${werdegang.etappen.map((x) => `<li><time>${e(x.zeit)}</time><strong>${e(x.titel).replace('{anzahl}', folgen.length)}</strong><span>${e(x.kurz)}</span></li>`).join('')}</ol>${knopf('Die ganze Geschichte', 'geschichte.html', 'lime')}</div>` : ''}${gaeste.length ? `<div class="gaeste"><h2>Bei uns am Mikrofon</h2><ul>${gaeste.map(gast).join('')}</ul></div>` : ''}</section>
 <section class="projekte" id="projekte"><h2>Vor Ort, wo Radsport entsteht</h2><div>${projekte.map((p) => projekt(p, folgen)).join('\n')}</div></section>
 <section class="halb lime" id="partner"><div><h2>Fahr mit uns als Partner</h2><p>Zeig deine Marke dort, wo die Schweizer Velo-Community zuhört: in bisher ${anzahl} Folgen und rund ${stunden} Stunden Gespräch, dazu in Videos, Reels und Produkttests.</p>${knopf('Zusammenarbeit anfragen', L.partnerMail, 'voll')}</div><img src="bilder/tisch.webp" alt="Micha, Patrick und Aldo am Podcast-Tisch" loading="lazy"></section>
@@ -245,7 +255,7 @@ export function impressum() {
 <h1 style="margin-top:88px">Datenschutz</h1>
 <p>Wir erheben auf dieser Seite selbst keine Personendaten: kein Konto, kein Formular, keine eigene Besucherstatistik und keine eigenen Cookies.</p>
 <h2>Hosting</h2><p>Die Seite liegt bei GitHub Pages (GitHub Inc., USA). GitHub speichert beim Aufruf technische Daten wie die IP-Adresse, um den Dienst sicher zu betreiben.</p>
-<h2>YouTube und Spotify</h2><p>Die neueste Folge läuft über den YouTube-Player im erweiterten Datenschutzmodus (Google). Er wird geladen, sobald das Video ins Bild kommt. Beim Bereich BMC ist ein Player von Spotify eingebunden, auch einzelne Bilder kommen von YouTube und Spotify. Dabei erhalten diese Anbieter deine IP-Adresse und können Cookies setzen.</p>
+<h2>YouTube und Spotify</h2><p>Die neueste Folge läuft über den YouTube-Player im erweiterten Datenschutzmodus (Google). Er wird geladen, sobald das Video ins Bild kommt. Auf den Seiten der einzelnen Folgen lädt er erst, wenn du auf das Video klickst. Beim Bereich BMC ist ein Player von Spotify eingebunden, auch einzelne Bilder kommen von YouTube und Spotify. Dabei erhalten diese Anbieter deine IP-Adresse und können Cookies setzen.</p>
 <h2>Schrift</h2><p>Die Schrift Archivo wird von Google Fonts geladen. Google erhält dabei deine IP-Adresse.</p>
 <h2>E-Mail</h2><p>Wenn du uns schreibst, verwenden wir deine Angaben nur, um dir zu antworten.</p>
 <h2>Deine Rechte</h2><p>Du kannst jederzeit Auskunft, Berichtigung oder Löschung deiner Daten verlangen. Schreib uns dafür an <a href="${L.mail}">hallo@guemmelertalk.ch</a>.</p></main>
