@@ -10,7 +10,7 @@ const L = {
 };
 const ADRESSE = 'https://guemmelertalk.ch/';
 // Solange die Seite nur unter der Testadresse läuft: nicht bei Google anzeigen. Beim Wechsel auf guemmelertalk.ch auf false setzen.
-const TESTPHASE = true;
+const TESTPHASE = false;
 const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const datum = (d) => new Date(d).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' });
 // Für die Suche: ohne Akzente, ü und ue gleich. Dieselbe Regel steht unten im Browser-Teil.
