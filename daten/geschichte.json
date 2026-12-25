@@ -7,33 +7,38 @@
    "titel": "Ein Mikrofon und Aldo",
    "text": "Am 8. Dezember geht der Trailer online, einen Tag später die erste Folge. Zu Gast ist Aldo Schaller, Radsportlegende aus Bern. Der Titel ist sein Spruch, der bis heute bleibt: «Die Situation, meine Damen und Herren …»",
    "folge": "64808496-9465-4ed1-96b4-19afb7415ed6",
-   "link": "Folge 1 anhören"
+   "link": "Folge 1 anhören",
+   "kurz": "Patrick startet allein. Sein erster Gast ist Aldo."
   },
   {
    "zeit": "Winter 2024",
    "titel": "Sprächstund mitem Pädu",
    "text": "Patrick macht allein weiter. Er redet über Velopflege, Bibshorts und den Einstieg ins Gümmele, und er erzählt, warum es diesen Podcast überhaupt gibt.",
    "folge": "79ba7e96-ba57-4fd5-8b1e-99592c6b5357",
-   "link": "«Jetz aber richtig!» anhören"
+   "link": "«Jetz aber richtig!» anhören",
+   "kurz": "Patrick macht allein weiter, mit Tipps rund ums Gümmele."
   },
   {
    "zeit": "März 2024",
    "titel": "Aldo kommt wieder",
    "text": "Nach dem Frühlingsrennen in Hindelbank sitzt Aldo erneut am Mikrofon. Ab jetzt regelmässig: Aus dem Gast wird ein Gastgeber und aus seinem Spruch eine eigene Serie.",
    "folge": "0ccb3a82-2fe5-44f2-827f-c19c6a4f78a7",
-   "link": "Die Situation #1 anhören"
+   "link": "Die Situation #1 anhören",
+   "kurz": "Aus dem Gast wird ein Gastgeber."
   },
   {
    "zeit": "Juni 2024",
    "titel": "Micha springt ein",
    "text": "Aldo und Patrick sind zu zweit unterwegs, bis Aldo einmal nicht kann: Ferien. Micha springt für ihn ein, und so führt eines zum anderen. Er kommt als Dritter ins Boot und bleibt, genau wie Aldo vor ihm.",
    "folge": "70daaa5f-3fe1-4839-8e04-b9424ba5f322",
-   "link": "Eine der ersten Folgen zu dritt anhören"
+   "link": "Eine der ersten Folgen zu dritt anhören",
+   "kurz": "Aldo ist in den Ferien. Micha vertritt ihn und bleibt."
   },
   {
    "zeit": "Heute",
    "titel": "{anzahl} Folgen später",
-   "text": "Aufgenommen wird im eigenen Studio in Aldos Keller, mit Kameras, Gästen aus dem Profisport und jeden Donnerstag einer neuen Folge. Die Situation, meine Damen und Herren, ist unter Kontrolle. Meistens."
+   "text": "Aufgenommen wird im eigenen Studio in Aldos Keller, mit Kameras, Gästen aus dem Profisport und jeden Donnerstag einer neuen Folge. Die Situation, meine Damen und Herren, ist unter Kontrolle. Meistens.",
+   "kurz": "Zu dritt im eigenen Studio in Aldos Keller."
   }
  ],
  "schluss": "«Und zusammen sind wir eine Boygroup.»"
