@@ -19,7 +19,9 @@ const z = (n) => `<svg class="z" aria-hidden="true" viewBox="0 0 24 24">${ZEICHE
 const wort = `<svg class="wort" viewBox="12 121 110 26" role="img" aria-label="Gümmeler Talk">${WORT}</svg>`;
 const knopf = (text, href, art = '', zeichen = '') => `<a class="knopf ${art}" href="${e(href)}"${/^http/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${zeichen ? z(zeichen) : ''}<span>${text}</span></a>`;
 
-const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><img src="bilder/druck-${name.toLowerCase()}.webp" alt="${name} auf dem Rennvelo, als Linolschnitt" style="object-position:${pos}"><img class="foto" src="bilder/${name.toLowerCase()}.webp" alt=""><span>${name}</span></a>`;
+const pfeil = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>';
+// Mit der Maus zeigt Überfahren das Foto und ein Klick führt zur Beschreibung. Mit dem Finger wechselt Antippen nur das Bild, der Knopf «Über mich» führt weiter.
+const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><img src="bilder/druck-${name.toLowerCase()}.webp" alt="${name} auf dem Rennvelo, als Linolschnitt" style="object-position:${pos}"><img class="foto" src="bilder/${name.toLowerCase()}.webp" alt=""><span class="name">${name}</span><span class="ueber">Über mich ${pfeil}</span></a>`;
 
 const partner = (p) => `<li><a class="logo" href="${e(p.url)}" target="_blank" rel="sponsored noopener" aria-label="Webseite von ${e(p.name)}">${p.logo ? `<img class="${p.art || ''}" src="bilder/${e(p.logo)}" alt="${e(p.name)}" style="height:${p.hoehe}px">` : `<b>${e(p.name)}</b>`}</a><p>${e(p.text)}</p><div>${p.links.map(([t, u]) => `<a href="${e(u)}" target="_blank" rel="sponsored noopener">${e(t)}</a>`).join('')}</div></li>`;
 
@@ -61,7 +63,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 body{margin:0;background:var(--c);color:var(--k);font:17px/1.5 Archivo,Arial,sans-serif;overflow-x:hidden}
 img{display:block;max-width:100%}a{color:inherit}a:hover{opacity:.78}p{margin:0}[hidden]{display:none!important}
 :focus-visible{outline:3px solid #7a9a00;outline-offset:3px}
-h1,h2,h3,.karte strong,.fahrer span,.logo b,.tafel b{font-family:Archivo,'Arial Black',sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h1,h2,h3,.karte strong,.fahrer .name,.logo b,.tafel b{font-family:Archivo,'Arial Black',sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
 h1,h2{margin:0;line-height:1.03}h2{font-size:clamp(28px,3.6vw,52px)}
 .wort{display:block;height:44px;width:auto;fill:currentColor}.z{flex:none;width:22px;height:22px;fill:currentColor}
 .knopf{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border:2px solid currentColor;font-weight:700;text-decoration:none}
@@ -73,8 +75,11 @@ header nav .ig{display:flex;padding:11px;margin:0 -10px 0 -11px}header nav .ig .
 .start{padding:28px var(--rand) 40px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
 h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .fahrerfeld{display:flex}.fahrer{position:relative;flex:1 1 0;min-width:0;height:clamp(300px,44vw,640px);overflow:hidden}.fahrer:hover{opacity:1}
-.fahrer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fahrer .foto{object-position:50% 12%;opacity:0;transition:opacity .35s}.fahrer:hover .foto,.fahrer:focus-visible .foto{opacity:1}
-.fahrer span{position:absolute;left:0;bottom:0;background:var(--k);color:var(--c);font-size:clamp(15px,2.2vw,30px);line-height:1;padding:12px 16px}
+.fahrer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fahrer .foto{object-position:50% 12%;opacity:0;transition:opacity .35s}.fahrer.offen .foto,.fahrer:focus-visible .foto{opacity:1}@media (hover:hover){.fahrer:hover .foto{opacity:1}}
+.fahrer .name{position:absolute;left:0;bottom:0;background:var(--k);color:var(--c);font-size:clamp(15px,2.2vw,30px);line-height:1;padding:12px 16px}
+.fahrer .ueber{position:absolute;left:0;right:0;bottom:0;height:48px;display:none;align-items:center;justify-content:center;gap:6px;background:var(--l);color:var(--k);font-size:15px;font-weight:700;white-space:nowrap}.fahrer.offen .ueber{display:flex}.fahrer.offen .name{bottom:48px}
+@media (hover:none){.fahrer{-webkit-tap-highlight-color:transparent}.fahrer .name::after{content:'+';margin-left:.4em;color:var(--l)}.fahrer.offen .name::after{content:'–'}}
+@media (max-width:374px){.fahrer .name{padding:12px 8px;font-size:14px}}
 .dunkel{background:var(--d);color:#fff}
 .neu{padding:clamp(40px,5vw,72px) var(--rand) 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px}
 .neu>div:first-child{flex:1 1 560px;min-width:0}.neu h2{font-size:clamp(34px,5.4vw,80px);margin-top:14px}.neu .marke{color:var(--l);font-weight:600}.neu .zusatz{margin-top:14px;font-weight:600;font-size:clamp(18px,1.6vw,23px)}
@@ -176,6 +181,19 @@ ${fuss()}
       const io = new IntersectionObserver((x) => { if (x.some((y) => y.isIntersecting)) { io.disconnect(); laden(true); } }, { threshold: 0.4 });
       io.observe(film);
     }
+  }
+  // Drei Köpfe: Mit dem Finger wechselt Antippen das Bild, ohne wegzuspringen. Erst «Über mich» führt zur Beschreibung.
+  const feldFahrer = [...document.querySelectorAll('.fahrer')];
+  let finger = false;
+  for (const f of feldFahrer) {
+    f.addEventListener('pointerdown', (x) => { finger = x.pointerType !== 'mouse'; });
+    f.addEventListener('click', (x) => {
+      if (!finger || x.target.closest('.ueber')) return;
+      x.preventDefault();
+      const auf = !f.classList.contains('offen');
+      feldFahrer.forEach((y) => y.classList.toggle('offen', y === f && auf));
+    });
+    f.addEventListener('keydown', () => { finger = false; });
   }
   // Spotify-Player erst zeigen, wenn er sich bereit meldet. Bis dahin und bei einer Störung bleibt das Bild stehen.
   addEventListener('message', (m) => {
