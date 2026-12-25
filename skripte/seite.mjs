@@ -199,7 +199,7 @@ ${fuss()}
 export function impressum() {
   return `${kopf({ titel: 'Impressum und Datenschutz – Gümmeler Talk', beschreibung: 'Impressum und Datenschutz der Webseite des Gümmeler Talk.', datei: 'impressum.html' })}
 <main class="text-seite recht"><h1>Impressum</h1>
-<h2>Verantwortlich</h2><p>Nogdalla Mediaproduction (in Gründung)<br>Patrick Nogdalla<br>Bern, Schweiz<br><a href="${L.mail}">hallo@guemmelertalk.ch</a></p>
+<h2>Verantwortlich</h2><p>Nogdalla Mediaproduction (in Gründung)<br>Patrick Nogdalla<br>Bahnstrasse 97<br>3008 Bern<br>Schweiz<br><a href="${L.mail}">hallo@guemmelertalk.ch</a></p>
 <h2>Fotos</h2><p>Sean White. Bilder von Partnern, Gästen und Veranstaltungen gehören den jeweiligen Rechteinhabern.</p>
 <h2>Links zu anderen Seiten</h2><p>Wir verlinken Partner und Plattformen. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. Links im Bereich «Unsere Partner» führen zu Firmen, mit denen wir zusammenarbeiten.</p>
 <h1 style="margin-top:88px">Datenschutz</h1>
