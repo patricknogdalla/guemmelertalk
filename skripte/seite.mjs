@@ -36,7 +36,7 @@ const projekt = (p, folgen) => {
   return `<article class="${p.art || ''}">${video ? video : p.bild ? `<img src="${e(p.bild)}" alt="${e(p.alt)}" loading="lazy" referrerpolicy="no-referrer">` : `<div class="tafel" aria-hidden="true"><b>${e(p.marke)}</b></div>`}<div><h3>${e(p.titel)}</h3><p>${e(p.text)}</p><div class="links">${links.map(([t, l]) => `<a href="${e(l)}" target="_blank" rel="noopener">${e(t)}</a>`).join('')}</div></div></article>`;
 };
 
-const portraet = (m) => `<article id="${e(m.name.toLowerCase())}"><img src="bilder/${e(m.name.toLowerCase())}.webp" alt="${e(m.name)}" loading="lazy"><h3>${e(m.name)}</h3><p class="rolle">${e(m.rolle)}</p><p>${e(m.text)}</p></article>`;
+const portraet = (m) => `<article id="${e(m.name.toLowerCase())}"><img src="bilder/${e(m.name.toLowerCase())}.webp" alt="${e(m.name)}" loading="lazy"><h3>${e(m.name)}</h3><p class="rolle">${e(m.rolle).replace(/\S+-\S+/g, '<span style="white-space:nowrap">$&</span>')}</p><p>${e(m.text)}</p></article>`;
 
 const kopf = ({ titel, beschreibung, datei = '', ld }) => `<!doctype html>
 <html lang="de-CH">
