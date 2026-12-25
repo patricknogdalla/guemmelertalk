@@ -1,0 +1,174 @@
+import { WORT, ZEICHEN } from './zeichen.mjs';
+
+const L = {
+  spotify: 'https://open.spotify.com/show/3a8x0yugpm0LIKi7rREfAU',
+  youtube: 'https://www.youtube.com/@G%C3%9CMMELERTALK',
+  apple: 'https://podcasts.apple.com/ch/podcast/id1738610812',
+  instagram: 'https://www.instagram.com/guemmelertalk/',
+  mail: 'mailto:hallo@guemmelertalk.ch',
+  partnerMail: 'mailto:hallo@guemmelertalk.ch?subject=Partnerschaft%20mit%20dem%20G%C3%BCmmeler%20Talk',
+};
+const ADRESSE = 'https://guemmelertalk.ch/';
+// Solange die Seite nur unter der Testadresse läuft: nicht bei Google anzeigen. Beim Wechsel auf guemmelertalk.ch auf false setzen.
+const TESTPHASE = true;
+const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const datum = (d) => new Date(d).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' });
+// Für die Suche: ohne Akzente, ü und ue gleich. Dieselbe Regel steht unten im Browser-Teil.
+const falten = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([aou])e/g, '$1');
+const z = (n) => `<svg class="z" aria-hidden="true" viewBox="0 0 24 24">${ZEICHEN[n]}</svg>`;
+const wort = `<svg class="wort" viewBox="12 121 110 26" role="img" aria-label="Gümmeler Talk">${WORT}</svg>`;
+const knopf = (text, href, art = '', zeichen = '') => `<a class="knopf ${art}" href="${e(href)}"${/^http/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${zeichen ? z(zeichen) : ''}<span>${text}</span></a>`;
+
+const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><img src="bilder/druck-${name.toLowerCase()}.webp" alt="${name} auf dem Rennvelo, als Linolschnitt" style="object-position:${pos}"><img class="foto" src="bilder/${name.toLowerCase()}.webp" alt=""><span>${name}</span></a>`;
+
+const partner = (p) => `<li><a class="logo" href="${e(p.url)}" target="_blank" rel="sponsored noopener" aria-label="Webseite von ${e(p.name)}">${p.logo ? `<img class="${p.art || ''}" src="bilder/${e(p.logo)}" alt="${e(p.name)}" style="height:${p.hoehe}px">` : `<b>${e(p.name)}</b>`}</a><p>${e(p.text)}</p><div>${p.links.map(([t, u]) => `<a href="${e(u)}" target="_blank" rel="sponsored noopener">${e(t)}</a>`).join('')}</div></li>`;
+
+const film = (f) => f.video
+  ? `<div class="film" data-video="${e(f.video)}"><button type="button"><img src="https://i.ytimg.com/vi/${e(f.video)}/maxresdefault.jpg" alt="" referrerpolicy="no-referrer"><span><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg>Video abspielen</span></button></div>`
+  : `<div class="film"><img src="bilder/gruppe.webp" alt="Micha, Patrick und Aldo im Podcast-Studio"></div>`;
+
+const karte = (f, i) => `<a class="karte" href="${e(f.link)}" target="_blank" rel="noopener" data-text="${e(falten(`${f.roh} ${datum(f.datum)} folge ${f.nummer}`))}"${i > 8 || i === 0 ? ' hidden' : ''}><span class="oben"><span>Folge ${f.nummer}</span><span>${f.minuten} Min.</span></span><span><strong>${e(f.titel)}${f.zusatz ? ` – ${e(f.zusatz)}` : ''}</strong><span class="tag">${datum(f.datum)}</span></span></a>`;
+
+// Folgen werden über ihre feste Kennung verlinkt. Verschwindet eine aus dem Feed, fällt nur der Link weg.
+const projekt = (p, folgen) => {
+  const links = p.folgen.map(([t, id]) => [t, folgen.find((f) => f.id === id)?.link]).filter(([, l]) => l);
+  const video = p.spotify && `<iframe src="https://open.spotify.com/embed/episode/${e(p.spotify.folge)}/video?t=${Number(p.spotify.start) || 0}" title="${e(p.spotify.titel)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  return `<article class="${p.art || ''}">${video ? video : p.bild ? `<img src="${e(p.bild)}" alt="${e(p.alt)}" loading="lazy" referrerpolicy="no-referrer">` : `<div class="tafel" aria-hidden="true"><b>${e(p.marke)}</b></div>`}<div><h3>${e(p.titel)}</h3><p>${e(p.text)}</p><div class="links">${links.map(([t, l]) => `<a href="${e(l)}" target="_blank" rel="noopener">${e(t)}</a>`).join('')}</div></div></article>`;
+};
+
+const portraet = (m) => `<article id="${e(m.name.toLowerCase())}"><img src="bilder/${e(m.name.toLowerCase())}.webp" alt="${e(m.name)}" loading="lazy"><h3>${e(m.name)}</h3><p class="rolle">${e(m.rolle)}</p><p>${e(m.text)}</p></article>`;
+
+export function seite(folgen, partnerListe, projekte = [], team = []) {
+  const n = folgen[0], anzahl = folgen.length, stunden = Math.round(folgen.reduce((s, f) => s + f.minuten, 0) / 60);
+  const beschreibung = `Der Mundart-Podcast rund ums Rennvelo: Rennen, Profis, Technik, Gravel und Jedermann-Rennen. Jeden Donnerstag neu mit Aldo, Micha und Patrick. Neueste Folge: ${n.titel}.`;
+  const ld = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: 'Gümmeler Talk', url: ADRESSE, inLanguage: 'gsw', webFeed: 'https://anchor.fm/s/e9ae1778/podcast/rss', sameAs: [L.spotify, L.youtube, L.apple, L.instagram] };
+  return `<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gümmeler Talk – der Mundart-Podcast rund ums Rennvelo</title>
+<meta name="description" content="${e(beschreibung)}">
+${TESTPHASE ? '<meta name="robots" content="noindex,nofollow">\n' : ''}<link rel="canonical" href="${ADRESSE}">
+<meta property="og:type" content="website"><meta property="og:title" content="Gümmeler Talk"><meta property="og:description" content="${e(beschreibung)}"><meta property="og:url" content="${ADRESSE}"><meta property="og:image" content="${ADRESSE}bilder/teilen.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#efeadd">
+<link rel="icon" href="bilder/baer.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Gümmeler Talk" href="https://anchor.fm/s/e9ae1778/podcast/rss">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<style>
+:root{--k:#11120c;--l:#c8f31d;--c:#efeadd;--d:#0c0d09;--rand:max(5vw,20px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--c);color:var(--k);font:17px/1.5 Archivo,Arial,sans-serif;overflow-x:hidden}
+img{display:block;max-width:100%}a{color:inherit}a:hover{opacity:.78}p{margin:0}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #7a9a00;outline-offset:3px}
+h1,h2,h3,.karte strong,.fahrer span,.logo b,.tafel b{font-family:Archivo,'Arial Black',sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h1,h2{margin:0;line-height:1.03}h2{font-size:clamp(28px,3.6vw,52px)}
+.wort{display:block;height:44px;width:auto;fill:currentColor}.z{flex:none;width:22px;height:22px;fill:currentColor}
+.knopf{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border:2px solid currentColor;font-weight:700;text-decoration:none}
+.knopf.voll{background:var(--k);color:var(--c);border-color:var(--k)}.knopf.lime{background:var(--l);color:var(--k);border-color:var(--l)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding:20px var(--rand)}
+.marke-oben{display:flex;align-items:center;gap:14px}.marke-oben:hover{opacity:1}.marke-oben img{height:76px;width:auto}
+header nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px}header nav a{padding:12px 0;font-weight:600;text-decoration:none}
+header nav .ig{display:flex;padding:11px;margin:0 -10px 0 -11px}header nav .ig .z{width:26px;height:26px}header nav .knopf{min-height:48px;padding:0 20px;font-weight:700}
+.start{padding:28px var(--rand) 40px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
+h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
+.fahrerfeld{display:flex}.fahrer{position:relative;flex:1 1 0;min-width:0;height:clamp(300px,44vw,640px);overflow:hidden}.fahrer:hover{opacity:1}
+.fahrer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fahrer .foto{object-position:50% 12%;opacity:0;transition:opacity .35s}.fahrer:hover .foto,.fahrer:focus-visible .foto{opacity:1}
+.fahrer span{position:absolute;left:0;bottom:0;background:var(--k);color:var(--c);font-size:clamp(15px,2.2vw,30px);line-height:1;padding:12px 16px}
+.dunkel{background:var(--d);color:#fff}
+.neu{padding:clamp(40px,5vw,72px) var(--rand) 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px}
+.neu>div:first-child{flex:1 1 560px;min-width:0}.neu h2{font-size:clamp(34px,5.4vw,80px);margin-top:14px}.neu .marke{color:var(--l);font-weight:600}.neu .zusatz{margin-top:14px;font-weight:600;font-size:clamp(18px,1.6vw,23px)}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+.film{position:relative;margin:0 auto;width:min(100%,calc(86vh*16/9));aspect-ratio:16/9;background:#000;overflow:hidden}
+.film>img,.film button img,.film iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.film button{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit}
+.film button span{position:absolute;left:var(--rand);bottom:28px;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;background:var(--l);color:var(--k);font-weight:700}.film button svg{width:12px;height:14px}
+.partner{padding:64px var(--rand) 56px}.partner h2{font-size:clamp(24px,2.4vw,34px);margin-bottom:28px}
+.partner ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:32px clamp(20px,3vw,44px)}
+.partner li{min-width:0;border-top:2px solid #8d9182;padding-top:8px}.logo{display:flex;align-items:center;height:84px;text-decoration:none}.logo b{font-size:26px}
+.logo img{width:auto;object-fit:contain;object-position:0 50%;filter:brightness(0) invert(1)}.logo img.farbig{filter:grayscale(1) invert(1) contrast(1.4);mix-blend-mode:screen}
+.partner div{display:flex;flex-wrap:wrap;gap:0 16px}.partner div a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.folgen{padding:clamp(48px,6vw,88px) var(--rand)}.kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
+.suche{display:flex;flex-direction:column;gap:6px;flex:0 1 360px;font-weight:600}.suche input{width:100%;min-height:52px;padding:0 16px;font:inherit;font-weight:400;background:transparent;color:inherit;border:2px solid;border-radius:0}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.karte{display:flex;flex-direction:column;justify-content:space-between;gap:36px;min-height:280px;padding:22px;text-decoration:none;background:#fff;color:var(--k)}
+.karte.f0{background:var(--k);color:var(--c)}.karte.f1{background:var(--l)}.karte strong{display:block;font-size:22px;line-height:1.15}.karte .oben{display:flex;justify-content:space-between;font-weight:600}.karte .tag{display:block;margin-top:12px}
+.mehr{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}.mehr button{background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.team>img{width:100%;height:clamp(280px,56vw,860px);object-fit:cover;object-position:50% 30%}.team>div{padding:40px var(--rand) 64px;display:flex;flex-wrap:wrap;gap:20px 64px}.team h2{flex:1 1 480px;font-size:clamp(30px,4.2vw,62px)}.team .text{flex:1 1 380px;max-width:58ch;font-size:18px}.team p+p{margin-top:16px}
+.team>.koepfe{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 20px;padding-top:0;padding-bottom:80px}.koepfe img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;background:#1b1d15}.koepfe h3{margin:18px 0 0;font-size:clamp(24px,2.4vw,36px);line-height:1.1}.team .rolle{color:var(--l);font-weight:700;margin:4px 0 0}.team .koepfe .rolle+p{margin-top:10px;max-width:44ch}.koepfe article{scroll-margin-top:24px}
+@media (max-width:760px){.team>.koepfe{grid-template-columns:minmax(0,1fr)}.koepfe img{aspect-ratio:1/1}}
+.projekte{padding:clamp(48px,6vw,88px) var(--rand)}.projekte>h2{margin-bottom:32px}.projekte>div{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(40px,4vw,56px) 20px}
+.projekte article>img,.projekte iframe,.tafel{display:block;width:100%;aspect-ratio:16/9;border:0;object-fit:cover;object-position:50% 74%}.projekte article>div:last-child{padding-top:20px}.projekte h3{margin:0 0 10px;font-size:clamp(22px,2vw,30px);line-height:1.1}.projekte p{max-width:52ch}
+.projekte .gross{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:clamp(20px,3vw,44px);align-items:end}.gross>img{aspect-ratio:16/9!important;object-position:50% 50%!important}.projekte .gross>div:last-child{padding:0}.projekte .gross h3{font-size:clamp(24px,2.6vw,38px)}
+.tafel{background:var(--l) url(bilder/baer.svg) 92% 18%/auto 70% no-repeat;display:flex;align-items:flex-end;padding:18px 22px;overflow:hidden}.tafel b{font-size:clamp(40px,5.6vw,84px);line-height:.85}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+@media (max-width:760px){.projekte>div,.projekte .gross{grid-template-columns:minmax(0,1fr)}}
+.halb{display:flex;flex-wrap:wrap}.halb>*{flex:1 1 440px;min-width:0}.halb>img{width:100%;aspect-ratio:3/2;object-fit:cover}.halb>div{padding:64px var(--rand);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.halb p{max-width:46ch;margin:18px 0 28px}.halb p.adresse{margin:16px 0 0}.adresse a{font-weight:700}.lime{background:var(--l);color:var(--k)}.rueck{flex-wrap:wrap-reverse}
+footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between}footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}footer img{width:120px}footer a{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-weight:600;text-decoration:none}
+@media (max-width:640px){.marke-oben img{height:64px}.film button span{left:20px;bottom:16px;min-height:48px;padding:0 18px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fahrer .foto{transition:none}}
+</style>
+</head>
+<body>
+<header><a class="marke-oben" href="#" aria-label="Gümmeler Talk, zum Seitenanfang"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="#folgen">Folgen</a><a href="#team">Über uns</a><a href="#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="${L.partnerMail}">Partner werden</a></nav></header>
+<main>
+<section><div class="start"><h1>Der Mundart-Podcast rund ums Rennvelo</h1><p>Aldo, Micha und Patrick reden über Rennen, Profis und Technik, über Gravel und Jedermann-Rennen. Zu Hause auf dem Rennvelo, neugierig auf alles, was Velo ist. Jeden Donnerstag neu.</p></div>
+<div class="fahrerfeld">${fahrer('Aldo', '50% 45%')}${fahrer('Micha', '50% 20%')}${fahrer('Patrick', '60% 20%')}</div></section>
+<section class="dunkel" id="neu"><div class="neu"><div><p class="marke">Neueste Folge, ${datum(n.datum)}, ${n.minuten} Minuten</p><h2>${e(n.titel)}</h2>${n.zusatz ? `<p class="zusatz">${e(n.zusatz)}</p>` : ''}</div><div class="knoepfe">${knopf('Folge hören', n.link, 'lime', 'sp')}${knopf('YouTube', n.video ? `https://www.youtube.com/watch?v=${n.video}` : L.youtube, '', 'yt')}${knopf('Apple Podcasts', L.apple, '', 'ap')}</div></div>
+${film(n)}</section>
+<section class="dunkel partner" id="unsere-partner"><h2>Unsere Partner</h2><ul>${partnerListe.map(partner).join('')}</ul></section>
+<section class="folgen" id="folgen"><div class="kopf"><h2>${anzahl} Folgen zum Nachhören</h2><label class="suche">Folge suchen<input id="suche" type="search" placeholder="Gast, Rennen oder Thema" autocomplete="off"></label></div>
+<div class="karten">${folgen.map(karte).join('\n')}</div>
+<div class="mehr"><button class="knopf" type="button" id="mehr">Mehr Folgen zeigen</button><p id="stand" role="status"></p></div></section>
+<section class="dunkel team" id="team"><img src="bilder/gruppe.webp" srcset="bilder/gruppe-klein.webp 1000w,bilder/gruppe.webp 2200w" sizes="100vw" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"><div><h2>Drei Mann in der Fluchtgruppe</h2><div class="text"><p>Micha, Patrick und Aldo sitzen seit Dezember 2023 zusammen am Mikrofon. Ihr Revier ist das Rennvelo und alles mit Dropbar: was im Rennen passiert, was rundherum läuft und welches Material wirklich etwas taugt. Profis wie Steffi Häberlin und Silvan Dillier waren schon zu Gast.</p><p>Vor allem aber sind die drei grosse Velofans. Darum geht es auch um Gravel, um Jedermann-Rennen und um ganz normale Ausfahrten. Und manchmal weit über den Tellerrand, zum Beispiel mit Mountainbike-Profi Mathias Flückiger.</p></div></div><div class="koepfe">${team.map(portraet).join('\n')}</div></section>
+<section class="projekte" id="projekte"><h2>Vor Ort, wo Radsport entsteht</h2><div>${projekte.map((p) => projekt(p, folgen)).join('\n')}</div></section>
+<section class="halb lime" id="partner"><div><h2>Fahr mit uns als Partner</h2><p>Seit Dezember 2023 jede Woche im Ohr der Schweizer Velo-Community: ${anzahl} Folgen und rund ${stunden} Stunden Gespräch. Dazu Video, Reels und Produkttests.</p>${knopf('Zusammenarbeit anfragen', L.partnerMail, 'voll')}<p class="adresse">Oder direkt an <a href="${L.partnerMail}">hallo@guemmelertalk.ch</a></p></div><img src="bilder/tisch.webp" alt="Micha, Patrick und Aldo am Podcast-Tisch" loading="lazy"></section>
+<section class="halb rueck"><img src="bilder/jubel.webp" alt="Micha, Patrick und Aldo jubeln an den Mikrofonen" loading="lazy"><div><h2>Fahr mit in der Community</h2><p>Stell uns deine Frage für die nächste Folge, mach bei Verlosungen mit und schau hinter die Kulissen.</p>${knopf('@guemmelertalk auf Instagram', L.instagram, 'voll', 'ig')}</div></section>
+</main>
+<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div></footer>
+<script>
+(() => {
+  // Video: startet stumm, sobald es im Bild ist. Ein Klick auf das Vorschaubild startet es mit Ton.
+  const film = document.querySelector('.film[data-video]');
+  if (film) {
+    const laden = (stumm) => {
+      if (film.querySelector('iframe')) return;
+      const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + film.dataset.video + '?autoplay=1&playsinline=1&rel=0&mute=' + (stumm ? 1 : 0);
+      f.title = 'Neueste Folge auf YouTube';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      film.replaceChildren(f);
+    };
+    film.querySelector('button').addEventListener('click', () => laden(false));
+    const bild = film.querySelector('img');
+    bild.addEventListener('error', () => { bild.src = 'bilder/gruppe.webp'; }, { once: true });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+      const io = new IntersectionObserver((x) => { if (x.some((y) => y.isIntersecting)) { io.disconnect(); laden(true); } }, { threshold: 0.4 });
+      io.observe(film);
+    }
+  }
+  // Folgen: Suche und «Mehr zeigen»
+  const karten = [...document.querySelectorAll('.karte')], feld = document.getElementById('suche'), mehr = document.getElementById('mehr'), stand = document.getElementById('stand');
+  let zeigen = 8;
+  const zeichnen = () => {
+    const worte = feld.value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/([aou])e/g, '$1').split(/\\s+/).filter(Boolean);
+    const treffer = karten.filter((k, i) => worte.length ? worte.every((w) => k.dataset.text.includes(w)) : i > 0);
+    const sicht = new Set(treffer.slice(0, zeigen));
+    karten.forEach((k) => { k.hidden = !sicht.has(k); });
+    [...sicht].forEach((k, i) => { const f = (i + Math.floor(i / 4)) % 3; k.classList.toggle('f0', f === 0); k.classList.toggle('f1', f === 1); });
+    mehr.hidden = treffer.length <= zeigen;
+    stand.textContent = !worte.length ? '' : treffer.length ? treffer.length + (treffer.length === 1 ? ' Folge gefunden' : ' Folgen gefunden') : 'Keine Folge gefunden. Probier einen Gast oder ein Rennen.';
+  };
+  feld.addEventListener('input', () => { zeigen = 8; zeichnen(); });
+  mehr.addEventListener('click', () => { zeigen += 12; zeichnen(); });
+  zeichnen();
+})();
+</script>
+</body>
+</html>
+`;
+}

@@ -1,0 +1,66 @@
+[
+ {
+  "art": "gross",
+  "marke": "Tour de Suisse",
+  "titel": "Mittendrin an der Tour de Suisse",
+  "text": "Fünf Spezialfolgen in fünf Tagen, aufgenommen vor Ort. Mit Olivier Senn, dem sportlichen Leiter David Loosli und den Leuten, die das Rennen möglich machen.",
+  "bild": "bilder/tour-de-suisse.webp",
+  "alt": "Gespräch mit Olivier Senn und David Loosli an der Tour de Suisse 2026",
+  "folgen": [
+   [
+    "Neues Format und Strecke",
+    "ffa35423-1d61-4e5e-8f5d-906a9ee701c4"
+   ],
+   [
+    "Hinter den Kulissen der Etappe",
+    "6b80f703-4de5-4916-ae34-da9fb5b7af4d"
+   ],
+   [
+    "Der Mann, der das Risiko liest",
+    "1f934ca3-8dec-40ce-959a-1602edffa413"
+   ]
+  ]
+ },
+ {
+  "marke": "BMC",
+  "titel": "Zu Besuch bei BMC in Grenchen",
+  "text": "Entwicklung, Prüfverfahren und die Köpfe hinter den Rennmaschinen. Im Video erzählt Entwicklungschef Stefan Christ, wie die neue Timemachine entstanden ist.",
+  "bild": null,
+  "folgen": [
+   [
+    "Ganze Folge mit Stefan Christ",
+    "010d7ef9-5c5d-46d8-a0d5-7687e898cd00"
+   ],
+   [
+    "Besuch Teil 1",
+    "c76491f5-1f1d-4094-ac7e-a0b5815fb0dc"
+   ],
+   [
+    "Besuch Teil 2",
+    "f025d28e-f0d4-4cf1-ab8d-09fdba233c36"
+   ]
+  ],
+  "spotify": {
+   "folge": "5XSCWS6GYYrYGveLyUm9Nn",
+   "start": 1235,
+   "titel": "Ausschnitt mit Stefan Christ über die neue Timemachine von BMC"
+  }
+ },
+ {
+  "marke": "Scott",
+  "titel": "Zu Besuch bei Scott in Givisiez",
+  "text": "CEO Pascal Ducrot über die Geschichte der Marke und die Ingenieure über die Entwicklung des Addict RC.",
+  "bild": "https://i.scdn.co/image/ab6765630000ba8a23b8a25805b66159f952331c",
+  "alt": "Der Gümmeler Talk zu Besuch bei Scott, vorne ein Rennvelo von Scott",
+  "folgen": [
+   [
+    "Teil 1: Die Wurzeln",
+    "363a320b-e9b0-4a1d-90b8-6a1a06c97523"
+   ],
+   [
+    "Teil 2: Addict RC",
+    "e2119896-5a89-4583-b9c0-1a4b1a97ccfc"
+   ]
+  ]
+ }
+]
