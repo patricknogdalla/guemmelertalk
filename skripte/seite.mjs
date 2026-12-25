@@ -38,25 +38,21 @@ const projekt = (p, folgen) => {
 
 const portraet = (m) => `<article id="${e(m.name.toLowerCase())}"><img src="bilder/${e(m.name.toLowerCase())}.webp" alt="${e(m.name)}" loading="lazy"><h3>${e(m.name)}</h3><p class="rolle">${e(m.rolle)}</p><p>${e(m.text)}</p></article>`;
 
-export function seite(folgen, partnerListe, projekte = [], team = []) {
-  const n = folgen[0], anzahl = folgen.length, stunden = Math.round(folgen.reduce((s, f) => s + f.minuten, 0) / 60);
-  const beschreibung = `Der Mundart-Podcast rund ums Rennvelo: Rennen, Profis, Technik, Gravel und Jedermann-Rennen. Jeden Donnerstag neu mit Aldo, Micha und Patrick. Neueste Folge: ${n.titel}.`;
-  const ld = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: 'Gümmeler Talk', url: ADRESSE, inLanguage: 'gsw', webFeed: 'https://anchor.fm/s/e9ae1778/podcast/rss', sameAs: [L.spotify, L.youtube, L.apple, L.instagram] };
-  return `<!doctype html>
+const kopf = ({ titel, beschreibung, datei = '', ld }) => `<!doctype html>
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gümmeler Talk – der Mundart-Podcast rund ums Rennvelo</title>
+<title>${e(titel)}</title>
 <meta name="description" content="${e(beschreibung)}">
-${TESTPHASE ? '<meta name="robots" content="noindex,nofollow">\n' : ''}<link rel="canonical" href="${ADRESSE}">
-<meta property="og:type" content="website"><meta property="og:title" content="Gümmeler Talk"><meta property="og:description" content="${e(beschreibung)}"><meta property="og:url" content="${ADRESSE}"><meta property="og:image" content="${ADRESSE}bilder/teilen.jpg"><meta name="twitter:card" content="summary_large_image">
+${TESTPHASE ? '<meta name="robots" content="noindex,nofollow">\n' : ''}<link rel="canonical" href="${ADRESSE}${datei}">
+<meta property="og:type" content="website"><meta property="og:title" content="${e(titel)}"><meta property="og:description" content="${e(beschreibung)}"><meta property="og:url" content="${ADRESSE}${datei}"><meta property="og:image" content="${ADRESSE}bilder/teilen.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#efeadd">
 <link rel="icon" href="bilder/baer.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Gümmeler Talk" href="https://anchor.fm/s/e9ae1778/podcast/rss">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <style>
 :root{--k:#11120c;--l:#c8f31d;--c:#efeadd;--d:#0c0d09;--rand:max(5vw,20px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -106,13 +102,27 @@ h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 @media (max-width:760px){.projekte>div,.projekte .gross{grid-template-columns:minmax(0,1fr)}}
 .halb{display:flex;flex-wrap:wrap}.halb>*{flex:1 1 440px;min-width:0}.halb>img{width:100%;aspect-ratio:3/2;object-fit:cover}.halb>div{padding:64px var(--rand);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.halb p{max-width:46ch;margin:18px 0 28px}.halb p.adresse{margin:16px 0 0}.adresse a{font-weight:700}.lime{background:var(--l);color:var(--k)}.rueck{flex-wrap:wrap-reverse}
-footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between}footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}footer img{width:120px}footer a{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-weight:600;text-decoration:none}
+footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between}footer .klein{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;font-size:15px}footer>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}footer img{width:120px}footer a{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-weight:600;text-decoration:none}
+.boygroup{display:block!important;border-top:2px solid #3a3d31;margin:0 var(--rand);padding:56px 0 88px!important}.boygroup blockquote{margin:0;font-stretch:125%;font-weight:800;letter-spacing:-.01em;font-size:clamp(34px,6.4vw,96px);line-height:1;text-wrap:balance;color:var(--l)}.team .boygroup p{margin:18px 0 32px}
+.text-seite{padding:clamp(28px,4vw,56px) var(--rand) clamp(64px,8vw,120px)}.text-seite h1{font-size:clamp(34px,6vw,88px);max-width:14ch}.text-seite .einstieg{font-size:clamp(19px,1.7vw,24px);max-width:46ch;margin:28px 0 0}
+.etappen{list-style:none;margin:clamp(48px,6vw,88px) 0 0;padding:0}.etappen li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 44px;padding:32px 0;border-top:2px solid var(--k)}.etappen time{font-weight:700}.etappen h2{font-size:clamp(24px,2.8vw,42px)}.etappen p{max-width:58ch;margin-top:12px;font-size:18px}.etappen a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:700}
+.schluss{padding:clamp(56px,7vw,104px) var(--rand)}.schluss blockquote{margin:0 0 32px;font-stretch:125%;font-weight:800;font-size:clamp(34px,6.4vw,96px);line-height:1;color:var(--l);text-wrap:balance}
+.recht h2{font-size:24px;margin:44px 0 0}.recht p,.recht ul{max-width:68ch;margin:12px 0 0}.recht h1{font-size:clamp(34px,5vw,72px)}
+@media (max-width:760px){.etappen li{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.marke-oben img{height:64px}.film button span{left:20px;bottom:16px;min-height:48px;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fahrer .foto{transition:none}}
 </style>
 </head>
 <body>
-<header><a class="marke-oben" href="#" aria-label="Gümmeler Talk, zum Seitenanfang"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="#folgen">Folgen</a><a href="#team">Über uns</a><a href="#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="${L.partnerMail}">Partner werden</a></nav></header>
+<header><a class="marke-oben" href="./" aria-label="Gümmeler Talk, zur Startseite"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="./#folgen">Folgen</a><a href="./#team">Über uns</a><a href="./#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="${L.partnerMail}">Partner werden</a></nav></header>`;
+
+const fuss = () => `<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div><p class="klein"><a href="geschichte.html">Unsere Geschichte</a><a href="impressum.html">Impressum und Datenschutz</a><span>Fotos: Sean White</span></p></footer>`;
+
+export function seite(folgen, partnerListe, projekte = [], team = []) {
+  const n = folgen[0], anzahl = folgen.length, stunden = Math.round(folgen.reduce((s, f) => s + f.minuten, 0) / 60);
+  const beschreibung = `Der Mundart-Podcast rund ums Rennvelo: Rennen, Profis, Technik, Gravel und Jedermann-Rennen. Jeden Donnerstag neu mit Aldo, Micha und Patrick. Neueste Folge: ${n.titel}.`;
+  const ld = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: 'Gümmeler Talk', url: ADRESSE, inLanguage: 'gsw', webFeed: 'https://anchor.fm/s/e9ae1778/podcast/rss', sameAs: [L.spotify, L.youtube, L.apple, L.instagram] };
+  return `${kopf({ titel: 'Gümmeler Talk – der Mundart-Podcast rund ums Rennvelo', beschreibung, ld })}
 <main>
 <section><div class="start"><h1>Der Mundart-Podcast rund ums Rennvelo</h1><p>Aldo, Micha und Patrick reden über Rennen, Profis und Technik, über Gravel und Jedermann-Rennen. Zu Hause auf dem Rennvelo, neugierig auf alles, was Velo ist. Jeden Donnerstag neu.</p></div>
 <div class="fahrerfeld">${fahrer('Aldo', '50% 45%')}${fahrer('Micha', '50% 20%')}${fahrer('Patrick', '60% 20%')}</div></section>
@@ -122,12 +132,12 @@ ${film(n)}</section>
 <section class="folgen" id="folgen"><div class="kopf"><h2>${anzahl} Folgen zum Nachhören</h2><label class="suche">Folge suchen<input id="suche" type="search" placeholder="Gast, Rennen oder Thema" autocomplete="off"></label></div>
 <div class="karten">${folgen.map(karte).join('\n')}</div>
 <div class="mehr"><button class="knopf" type="button" id="mehr">Mehr Folgen zeigen</button><p id="stand" role="status"></p></div></section>
-<section class="dunkel team" id="team"><img src="bilder/gruppe.webp" srcset="bilder/gruppe-klein.webp 1000w,bilder/gruppe.webp 2200w" sizes="100vw" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"><div><h2>Drei Mann in der Fluchtgruppe</h2><div class="text"><p>Micha, Patrick und Aldo sitzen seit Dezember 2023 zusammen am Mikrofon. Ihr Revier ist das Rennvelo und alles mit Dropbar: was im Rennen passiert, was rundherum läuft und welches Material wirklich etwas taugt. Profis wie Steffi Häberlin und Silvan Dillier waren schon zu Gast.</p><p>Vor allem aber sind die drei grosse Velofans. Darum geht es auch um Gravel, um Jedermann-Rennen und um ganz normale Ausfahrten. Und manchmal weit über den Tellerrand, zum Beispiel mit Mountainbike-Profi Mathias Flückiger.</p></div></div><div class="koepfe">${team.map(portraet).join('\n')}</div></section>
+<section class="dunkel team" id="team"><img src="bilder/gruppe.webp" srcset="bilder/gruppe-klein.webp 1000w,bilder/gruppe.webp 2200w" sizes="100vw" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"><div><h2>Drei Mann in der Fluchtgruppe</h2><div class="text"><p>Den Gümmeler Talk gibt es seit Dezember 2023. Das Revier von Micha, Patrick und Aldo ist das Rennvelo und alles mit Dropbar: was im Rennen passiert, was rundherum läuft und welches Material wirklich etwas taugt. Profis wie Steffi Häberlin und Silvan Dillier waren schon zu Gast.</p><p>Vor allem aber sind die drei grosse Velofans. Darum geht es auch um Gravel, um Jedermann-Rennen und um ganz normale Ausfahrten. Und manchmal weit über den Tellerrand, zum Beispiel mit Mountainbike-Profi Mathias Flückiger.</p></div></div><div class="koepfe">${team.map(portraet).join('\n')}</div><div class="boygroup"><blockquote>«Und zusammen sind wir eine Boygroup.»</blockquote><p>Aldo, bei jeder Gelegenheit</p>${knopf('Wie alles anfing', 'geschichte.html', 'lime')}</div></section>
 <section class="projekte" id="projekte"><h2>Vor Ort, wo Radsport entsteht</h2><div>${projekte.map((p) => projekt(p, folgen)).join('\n')}</div></section>
-<section class="halb lime" id="partner"><div><h2>Fahr mit uns als Partner</h2><p>Seit Dezember 2023 jede Woche im Ohr der Schweizer Velo-Community: ${anzahl} Folgen und rund ${stunden} Stunden Gespräch. Dazu Video, Reels und Produkttests.</p>${knopf('Zusammenarbeit anfragen', L.partnerMail, 'voll')}<p class="adresse">Oder direkt an <a href="${L.partnerMail}">hallo@guemmelertalk.ch</a></p></div><img src="bilder/tisch.webp" alt="Micha, Patrick und Aldo am Podcast-Tisch" loading="lazy"></section>
+<section class="halb lime" id="partner"><div><h2>Fahr mit uns als Partner</h2><p>Seit Dezember 2023 im Ohr der Schweizer Velo-Community: ${anzahl} Folgen und rund ${stunden} Stunden Gespräch. Dazu Video, Reels und Produkttests.</p>${knopf('Zusammenarbeit anfragen', L.partnerMail, 'voll')}<p class="adresse">Oder direkt an <a href="${L.partnerMail}">hallo@guemmelertalk.ch</a></p></div><img src="bilder/tisch.webp" alt="Micha, Patrick und Aldo am Podcast-Tisch" loading="lazy"></section>
 <section class="halb rueck"><img src="bilder/jubel.webp" alt="Micha, Patrick und Aldo jubeln an den Mikrofonen" loading="lazy"><div><h2>Fahr mit in der Community</h2><p>Stell uns deine Frage für die nächste Folge, mach bei Verlosungen mit und schau hinter die Kulissen.</p>${knopf('@guemmelertalk auf Instagram', L.instagram, 'voll', 'ig')}</div></section>
 </main>
-<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div></footer>
+${fuss()}
 <script>
 (() => {
   // Video: startet stumm, sobald es im Bild ist. Ein Klick auf das Vorschaubild startet es mit Ton.
@@ -168,6 +178,38 @@ ${film(n)}</section>
   zeichnen();
 })();
 </script>
+</body>
+</html>
+`;
+}
+
+export function geschichte(folgen, g) {
+  const link = (id) => folgen.find((f) => f.id === id)?.link;
+  const fuellen = (t) => e(t).replace('{anzahl}', folgen.length);
+  return `${kopf({ titel: 'Wie der Gümmeler Talk entstand', beschreibung: g.einstieg, datei: 'geschichte.html' })}
+<main><article class="text-seite"><h1>${e(g.titel)}</h1><p class="einstieg">${fuellen(g.einstieg)}</p>
+<ol class="etappen">${g.etappen.map((x) => `<li><time>${e(x.zeit)}</time><div><h2>${fuellen(x.titel)}</h2><p>${fuellen(x.text)}</p>${x.folge && link(x.folge) ? `<a href="${e(link(x.folge))}" target="_blank" rel="noopener">${e(x.link)}</a>` : ''}</div></li>`).join('\n')}</ol></article>
+<section class="dunkel schluss"><blockquote>${e(g.schluss)}</blockquote>${knopf('Zur neuesten Folge', './#neu', 'lime')}</section></main>
+${fuss()}
+</body>
+</html>
+`;
+}
+
+export function impressum() {
+  return `${kopf({ titel: 'Impressum und Datenschutz – Gümmeler Talk', beschreibung: 'Impressum und Datenschutz der Webseite des Gümmeler Talk.', datei: 'impressum.html' })}
+<main class="text-seite recht"><h1>Impressum</h1>
+<h2>Verantwortlich</h2><p>Nogdalla Mediaproduction (in Gründung)<br>Patrick Nogdalla<br>Bern, Schweiz<br><a href="${L.mail}">hallo@guemmelertalk.ch</a></p>
+<h2>Fotos</h2><p>Sean White. Bilder von Partnern, Gästen und Veranstaltungen gehören den jeweiligen Rechteinhabern.</p>
+<h2>Links zu anderen Seiten</h2><p>Wir verlinken Partner und Plattformen. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. Links im Bereich «Unsere Partner» führen zu Firmen, mit denen wir zusammenarbeiten.</p>
+<h1 style="margin-top:88px">Datenschutz</h1>
+<p>Wir erheben auf dieser Seite selbst keine Personendaten: kein Konto, kein Formular, keine eigene Besucherstatistik und keine eigenen Cookies.</p>
+<h2>Hosting</h2><p>Die Seite liegt bei GitHub Pages (GitHub Inc., USA). GitHub speichert beim Aufruf technische Daten wie die IP-Adresse, um den Dienst sicher zu betreiben.</p>
+<h2>YouTube und Spotify</h2><p>Die neueste Folge läuft über den YouTube-Player im erweiterten Datenschutzmodus (Google). Er wird geladen, sobald das Video ins Bild kommt. Beim Bereich BMC ist ein Player von Spotify eingebunden, auch einzelne Bilder kommen von YouTube und Spotify. Dabei erhalten diese Anbieter deine IP-Adresse und können Cookies setzen.</p>
+<h2>Schrift</h2><p>Die Schrift Archivo wird von Google Fonts geladen. Google erhält dabei deine IP-Adresse.</p>
+<h2>E-Mail</h2><p>Wenn du uns schreibst, verwenden wir deine Angaben nur, um dir zu antworten.</p>
+<h2>Deine Rechte</h2><p>Du kannst jederzeit Auskunft, Berichtigung oder Löschung deiner Daten verlangen. Schreib uns dafür an <a href="${L.mail}">hallo@guemmelertalk.ch</a>.</p></main>
+${fuss()}
 </body>
 </html>
 `;

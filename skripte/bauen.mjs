@@ -1,7 +1,7 @@
 // Baut die ganze Webseite nach ./fertig. Aufruf: node skripte/bauen.mjs
 import { readFile, writeFile, mkdir, rm, cp, appendFile } from 'node:fs/promises';
 import { PODCAST, YOUTUBE, podcastLesen, youtubeLesen, verbinden, holen } from './folgen.mjs';
-import { seite } from './seite.mjs';
+import { seite, geschichte, impressum } from './seite.mjs';
 
 const wurzel = new URL('../', import.meta.url);
 const json = async (p, sonst) => { try { return JSON.parse(await readFile(new URL(p, wurzel), 'utf8')); } catch (e) { if (sonst !== undefined && e.code === 'ENOENT') return sonst; throw e; } };
@@ -23,6 +23,8 @@ await rm(new URL('fertig/', wurzel), { recursive: true, force: true });
 await mkdir(new URL('fertig/', wurzel), { recursive: true });
 await cp(new URL('bilder/', wurzel), new URL('fertig/bilder/', wurzel), { recursive: true });
 await writeFile(new URL('fertig/index.html', wurzel), seite(neu, await json('daten/partner.json'), await json('daten/projekte.json', []), await json('daten/team.json', [])));
+await writeFile(new URL('fertig/geschichte.html', wurzel), geschichte(neu, await json('daten/geschichte.json')));
+await writeFile(new URL('fertig/impressum.html', wurzel), impressum());
 
 console.log(`${neu.length} Folgen. Neueste: ${neu[0].titel} (${neu[0].datum.slice(0, 10)}), Video: ${neu[0].video || 'noch keines, Foto wird gezeigt'}. ${geaendert ? 'Geändert.' : 'Keine Änderung.'}`);
 if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `geaendert=${geaendert}\n`);
