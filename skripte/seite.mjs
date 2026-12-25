@@ -29,7 +29,7 @@ const film = (f) => f.video
   ? `<div class="film" data-video="${e(f.video)}"><button type="button"><img src="https://i.ytimg.com/vi/${e(f.video)}/maxresdefault.jpg" alt="" referrerpolicy="no-referrer"><span><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg>Video abspielen</span></button></div>`
   : `<div class="film"><img src="bilder/gruppe.webp" alt="Micha, Patrick und Aldo im Podcast-Studio"></div>`;
 
-const karte = (f, i) => `<a class="karte" href="${e(f.link)}" target="_blank" rel="noopener" data-text="${e(falten(`${f.roh} ${datum(f.datum)} folge ${f.nummer}`))}"${i > 8 || i === 0 ? ' hidden' : ''}><span class="oben"><span>Folge ${f.nummer}</span><span>${f.minuten} Min.</span></span><span><strong>${e(f.titel)}${f.zusatz ? ` – ${e(f.zusatz)}` : ''}</strong><span class="tag">${datum(f.datum)}</span></span></a>`;
+const karte = (f, i) => `<a class="karte" href="${e(f.link)}" target="_blank" rel="noopener" data-text="${e(falten(`${f.roh} ${datum(f.datum)} folge ${f.nummer}`))}"${i > 3 || i === 0 ? ' hidden' : ''}><span class="oben"><span>Folge ${f.nummer}</span><span>${f.minuten} Min.</span></span><span><strong>${e(f.titel)}${f.zusatz ? ` – ${e(f.zusatz)}` : ''}</strong><span class="tag">${datum(f.datum)}</span></span></a>`;
 
 // Folgen werden über ihre feste Kennung verlinkt. Verschwindet eine aus dem Feed, fällt nur der Link weg.
 const projekt = (p, folgen) => {
@@ -95,9 +95,10 @@ h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .partner div{display:flex;flex-wrap:wrap;gap:0 16px}.partner div a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .folgen{padding:clamp(48px,6vw,88px) var(--rand)}.kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
 .suche{display:flex;flex-direction:column;gap:6px;flex:0 1 360px;font-weight:600}.suche input{width:100%;min-height:52px;padding:0 16px;font:inherit;font-weight:400;background:transparent;color:inherit;border:2px solid;border-radius:0}
-.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
-.karte{display:flex;flex-direction:column;justify-content:space-between;gap:36px;min-height:280px;padding:22px;text-decoration:none;background:#fff;color:var(--k)}
+.karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.karte{display:flex;flex-direction:column;justify-content:space-between;gap:36px;min-height:240px;padding:22px;text-decoration:none;background:#fff;color:var(--k)}
 .karte.f0{background:var(--k);color:var(--c)}.karte.f1{background:var(--l)}.karte strong{display:block;font-size:22px;line-height:1.15}.karte .oben{display:flex;justify-content:space-between;font-weight:600}.karte .tag{display:block;margin-top:12px}
+@media (max-width:1000px){.karten{grid-template-columns:minmax(0,1fr);gap:12px}.karte{min-height:0;gap:14px;padding:18px 20px 20px}.karte .tag{margin-top:8px}}
 .mehr{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}.mehr button{background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .team>img{width:100%;height:clamp(280px,56vw,860px);object-fit:cover;object-position:50% 30%}.team>div{padding:40px var(--rand) 64px;display:flex;flex-wrap:wrap;gap:20px 64px}.team h2{flex:1 1 480px;font-size:clamp(30px,4.2vw,62px)}.team .text{flex:1 1 380px;max-width:58ch;font-size:18px}.team p+p{margin-top:16px}
 .team>.koepfe{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 20px;padding-top:0;padding-bottom:80px}.koepfe img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;background:#1b1d15}.koepfe h3{margin:18px 0 0;font-size:clamp(24px,2.4vw,36px);line-height:1.1}.team .rolle{color:var(--l);font-weight:700;margin:4px 0 0}.team .koepfe .rolle+p{margin-top:10px;max-width:44ch}.koepfe article{scroll-margin-top:24px}
@@ -202,18 +203,18 @@ ${fuss()}
   });
   // Folgen: Suche und «Mehr zeigen»
   const karten = [...document.querySelectorAll('.karte')], feld = document.getElementById('suche'), mehr = document.getElementById('mehr'), stand = document.getElementById('stand');
-  let zeigen = 8;
+  let zeigen = 3;
   const zeichnen = () => {
     const worte = feld.value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/([aou])e/g, '$1').split(/\\s+/).filter(Boolean);
     const treffer = karten.filter((k, i) => worte.length ? worte.every((w) => k.dataset.text.includes(w)) : i > 0);
     const sicht = new Set(treffer.slice(0, zeigen));
     karten.forEach((k) => { k.hidden = !sicht.has(k); });
-    [...sicht].forEach((k, i) => { const f = (i + Math.floor(i / 4)) % 3; k.classList.toggle('f0', f === 0); k.classList.toggle('f1', f === 1); });
+    [...sicht].forEach((k, i) => { const f = (i + Math.floor(i / 3)) % 3; k.classList.toggle('f0', f === 0); k.classList.toggle('f1', f === 1); });
     mehr.hidden = treffer.length <= zeigen;
     stand.textContent = !worte.length ? '' : treffer.length ? treffer.length + (treffer.length === 1 ? ' Folge gefunden' : ' Folgen gefunden') : 'Keine Folge gefunden. Probier einen Gast oder ein Rennen.';
   };
-  feld.addEventListener('input', () => { zeigen = 8; zeichnen(); });
-  mehr.addEventListener('click', () => { zeigen += 12; zeichnen(); });
+  feld.addEventListener('input', () => { zeigen = feld.value.trim() ? 9 : 3; zeichnen(); });
+  mehr.addEventListener('click', () => { zeigen += zeigen === 3 ? 6 : 9; zeichnen(); });
   zeichnen();
 })();
 </script>
