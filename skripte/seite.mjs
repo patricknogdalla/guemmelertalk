@@ -116,7 +116,7 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 <body>
 <header><a class="marke-oben" href="./" aria-label="Gümmeler Talk, zur Startseite"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="./#folgen">Folgen</a><a href="./#team">Über uns</a><a href="./#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="${L.partnerMail}">Partner werden</a></nav></header>`;
 
-const fuss = () => `<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div><p class="klein"><a href="geschichte.html">Unsere Geschichte</a><a href="impressum.html">Impressum und Datenschutz</a><span>Fotos: Sean White</span></p></footer>`;
+const fuss = () => `<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div><p class="klein"><a href="geschichte.html">Unsere Geschichte</a><a href="impressum.html">Impressum und Datenschutz</a><span>Fotos: Shawn White</span></p></footer>`;
 
 export function seite(folgen, partnerListe, projekte = [], team = []) {
   const n = folgen[0], anzahl = folgen.length, stunden = Math.round(folgen.reduce((s, f) => s + f.minuten, 0) / 60);
@@ -200,7 +200,7 @@ export function impressum() {
   return `${kopf({ titel: 'Impressum und Datenschutz – Gümmeler Talk', beschreibung: 'Impressum und Datenschutz der Webseite des Gümmeler Talk.', datei: 'impressum.html' })}
 <main class="text-seite recht"><h1>Impressum</h1>
 <h2>Verantwortlich</h2><p>Nogdalla Mediaproduction (in Gründung)<br>Patrick Nogdalla<br>Bahnstrasse 97<br>3008 Bern<br>Schweiz<br><a href="${L.mail}">hallo@guemmelertalk.ch</a></p>
-<h2>Fotos</h2><p>Sean White. Bilder von Partnern, Gästen und Veranstaltungen gehören den jeweiligen Rechteinhabern.</p>
+<h2>Fotos</h2><p>Shawn White, <a href="https://soulstatik-media.com" target="_blank" rel="noopener">soulstatik-media.com</a></p><p>Bilder von Partnern, Gästen und Veranstaltungen gehören den jeweiligen Rechteinhabern.</p>
 <h2>Links zu anderen Seiten</h2><p>Wir verlinken Partner und Plattformen. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. Links im Bereich «Unsere Partner» führen zu Firmen, mit denen wir zusammenarbeiten.</p>
 <h1 style="margin-top:88px">Datenschutz</h1>
 <p>Wir erheben auf dieser Seite selbst keine Personendaten: kein Konto, kein Formular, keine eigene Besucherstatistik und keine eigenen Cookies.</p>
