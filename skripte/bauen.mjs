@@ -47,6 +47,8 @@ await writeFile(new URL('fertig/folgen/index.html', wurzel), uebersicht(neu));
 await writeFile(new URL('fertig/404.html', wurzel), nichtGefunden());
 await writeFile(new URL('fertig/sitemap.xml', wurzel), sitemap(neu));
 await writeFile(new URL('fertig/robots.txt', wurzel), robots());
+// Bestätigung für die Google Search Console (Konto hallo@guemmelertalk.ch). Nicht löschen, sonst verliert das Konto den Zugriff.
+await writeFile(new URL('fertig/google701783587879f0eb.html', wurzel), 'google-site-verification: google701783587879f0eb.html');
 
 console.log(`${neu.length} Folgen. Neueste: ${neu[0].titel} (${neu[0].datum.slice(0, 10)}), Video: ${neu[0].video || 'noch keines, Foto wird gezeigt'}. ${geaendert ? 'Geändert.' : 'Keine Änderung.'}`);
 if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `geaendert=${geaendert}\n`);

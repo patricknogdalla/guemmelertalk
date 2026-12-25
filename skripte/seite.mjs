@@ -1,7 +1,7 @@
 import { WORT, ZEICHEN } from './zeichen.mjs';
 
 export const L = {
-  spotify: 'https://open.spotify.com/show/3a8x0yugpm0LIKi7rREfAU',
+  spotify: 'https://open.spotify.com/show/5HGg3O9wFK6GkP3p5HsyuJ',
   youtube: 'https://www.youtube.com/@G%C3%9CMMELERTALK',
   apple: 'https://podcasts.apple.com/ch/podcast/id1738610812',
   instagram: 'https://www.instagram.com/guemmelertalk/',

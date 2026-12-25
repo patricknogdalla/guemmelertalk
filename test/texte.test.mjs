@@ -19,3 +19,4 @@ test('Text aus dem Feed kann kein HTML einschleusen, dünne Folgen bleiben aus d
   assert.ok(!h.includes('<script>alert') && !h.includes('<img src=x') && h.includes('content="noindex"'));
   assert.ok(!sitemap([f]).includes('folgen/a/'));
 });
+test('Spotify-Link führt zu unserem Podcast', async () => { const { L } = await import('../skripte/seite.mjs'); assert.equal(L.spotify, 'https://open.spotify.com/show/5HGg3O9wFK6GkP3p5HsyuJ'); });
