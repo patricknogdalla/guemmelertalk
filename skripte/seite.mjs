@@ -32,8 +32,10 @@ const karte = (f, i) => `<a class="karte" href="${e(f.link)}" target="_blank" re
 // Folgen werden über ihre feste Kennung verlinkt. Verschwindet eine aus dem Feed, fällt nur der Link weg.
 const projekt = (p, folgen) => {
   const links = p.folgen.map(([t, id]) => [t, folgen.find((f) => f.id === id)?.link]).filter(([, l]) => l);
-  const video = p.spotify && `<iframe src="https://open.spotify.com/embed/episode/${e(p.spotify.folge)}/video?t=${Number(p.spotify.start) || 0}" title="${e(p.spotify.titel)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-  return `<article class="${p.art || ''}">${video ? video : p.bild ? `<img src="${e(p.bild)}" alt="${e(p.alt)}" loading="lazy" referrerpolicy="no-referrer">` : `<div class="tafel" aria-hidden="true"><b>${e(p.marke)}</b></div>`}<div><h3>${e(p.titel)}</h3><p>${e(p.text)}</p><div class="links">${links.map(([t, l]) => `<a href="${e(l)}" target="_blank" rel="noopener">${e(t)}</a>`).join('')}</div></div></article>`;
+  const bild = p.bild && `<img src="${e(p.bild)}" alt="${e(p.alt)}" loading="lazy" referrerpolicy="no-referrer">`;
+  // Das Bild steht immer da. Der Player kommt erst darüber, wenn Spotify sich bereit meldet (siehe Skript unten).
+  const video = p.spotify && `<div class="player"><a href="https://open.spotify.com/episode/${e(p.spotify.folge)}" target="_blank" rel="noopener">${bild || ''}</a><iframe src="https://open.spotify.com/embed/episode/${e(p.spotify.folge)}/video?t=${Number(p.spotify.start) || 0}" title="${e(p.spotify.titel)}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  return `<article class="${p.art || ''}">${video || bild || `<div class="tafel" aria-hidden="true"><b>${e(p.marke)}</b></div>`}<div><h3>${e(p.titel)}</h3><p>${e(p.text)}</p><div class="links">${links.map(([t, l]) => `<a href="${e(l)}" target="_blank" rel="noopener">${e(t)}</a>`).join('')}</div></div></article>`;
 };
 
 const portraet = (m) => `<article id="${e(m.name.toLowerCase())}"><img src="bilder/${e(m.name.toLowerCase())}.webp" alt="${e(m.name)}" loading="lazy"><h3>${e(m.name)}</h3><p class="rolle">${e(m.rolle).replace(/\S+-\S+/g, '<span style="white-space:nowrap">$&</span>')}</p><p>${e(m.text)}</p></article>`;
@@ -98,7 +100,8 @@ h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 @media (min-width:761px) and (max-width:1199px){.team .rolle{font-size:max(14px,1.42vw)}}
 @media (max-width:760px){.team>.koepfe{grid-template-columns:minmax(0,1fr)}.koepfe img{aspect-ratio:1/1}}
 .projekte{padding:clamp(48px,6vw,88px) var(--rand)}.projekte>h2{margin-bottom:32px}.projekte>div{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(40px,4vw,56px) 20px}
-.projekte article>img,.projekte iframe,.tafel{display:block;width:100%;aspect-ratio:16/9;border:0;object-fit:cover;object-position:50% 74%}.projekte article>div:last-child{padding-top:20px}.projekte h3{margin:0 0 10px;font-size:clamp(22px,2vw,30px);line-height:1.1}.projekte p{max-width:52ch}
+.player{position:relative;aspect-ratio:16/9;background:var(--k)}.player a,.player img,.player iframe{position:absolute;inset:0;width:100%;height:100%}.player img{object-fit:cover}.player iframe{border:0;visibility:hidden}.player.bereit iframe{visibility:visible}.player.bereit a{visibility:hidden}
+.projekte article>img,.tafel{display:block;width:100%;aspect-ratio:16/9;border:0;object-fit:cover;object-position:50% 74%}.projekte article>div:last-child{padding-top:20px}.projekte h3{margin:0 0 10px;font-size:clamp(22px,2vw,30px);line-height:1.1}.projekte p{max-width:52ch}
 .projekte .gross{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:clamp(20px,3vw,44px);align-items:end}.gross>img{aspect-ratio:16/9!important;object-position:50% 50%!important}.projekte .gross>div:last-child{padding:0}.projekte .gross h3{font-size:clamp(24px,2.6vw,38px)}
 .tafel{background:var(--l) url(bilder/baer.svg) 92% 18%/auto 70% no-repeat;display:flex;align-items:flex-end;padding:18px 22px;overflow:hidden}.tafel b{font-size:clamp(40px,5.6vw,84px);line-height:.85}
 .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
@@ -170,6 +173,11 @@ ${fuss()}
       io.observe(film);
     }
   }
+  // Spotify-Player erst zeigen, wenn er sich bereit meldet. Bis dahin und bei einer Störung bleibt das Bild stehen.
+  addEventListener('message', (m) => {
+    if (m.origin !== 'https://open.spotify.com' || m.data?.type !== 'ready') return;
+    for (const p of document.querySelectorAll('.player')) if (p.querySelector('iframe').contentWindow === m.source) p.classList.add('bereit');
+  });
   // Folgen: Suche und «Mehr zeigen»
   const karten = [...document.querySelectorAll('.karte')], feld = document.getElementById('suche'), mehr = document.getElementById('mehr'), stand = document.getElementById('stand');
   let zeigen = 8;

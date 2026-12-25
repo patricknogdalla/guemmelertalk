@@ -25,7 +25,7 @@
   "marke": "BMC",
   "titel": "Zu Besuch bei BMC in Grenchen",
   "text": "Wie entsteht eine Rennmaschine, und was muss sie im Test aushalten? Im Video erzählt Entwicklungschef Stefan Christ, was in der neuen Timemachine steckt.",
-  "bild": null,
+  "bild": "https://i.scdn.co/image/ab6772ab000015be2528fe42887f5fe5528ef079",
   "folgen": [
    [
     "Ganze Folge mit Stefan Christ",
@@ -44,7 +44,8 @@
    "folge": "5XSCWS6GYYrYGveLyUm9Nn",
    "start": 1235,
    "titel": "Ausschnitt mit Stefan Christ über die neue Timemachine von BMC"
-  }
+  },
+  "alt": "Gespräch mit Stefan Christ von BMC über die neue Timemachine"
  },
  {
   "marke": "Scott",
