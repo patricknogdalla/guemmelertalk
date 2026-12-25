@@ -1,7 +1,7 @@
 [
- { "name": "PEAK PUNK", "logo": "peakpunk.png", "hoehe": 30, "url": "https://www.peakpunk.com", "text": "Vegane Schweizer Sportnahrung", "links": [["peakpunk.com", "https://www.peakpunk.com"]] },
+ { "name": "PEAK PUNK", "logo": "peakpunk.png", "hoehe": 30, "url": "https://www.peakpunk.com", "text": "«No Bullshit Inside»", "links": [["peakpunk.com", "https://www.peakpunk.com"]] },
  { "name": "Optic 2000", "logo": "optic2000.svg", "hoehe": 38, "url": "https://www.optic2000.ch/de/", "text": "Klare Sicht auf und neben dem Velo", "links": [["Münsingen", "https://www.optic2000.ch/de/optikers/muensingen/"], ["Murten", "https://www.optic2000.ch/de/optikers/murten/"], ["Lyss", "https://www.optic2000.ch/de/optikers/lyss/"]] },
- { "name": "JOIN Cycling", "logo": "join.svg", "hoehe": 56, "url": "https://join.cc/guemmelertalk", "text": "Trainingspläne, die sich dir anpassen", "links": [["30 Tage gratis testen", "https://join.cc/guemmelertalk"]] },
  { "name": "Fuchs-Movesa", "logo": "fuchs-movesa.png", "hoehe": 46, "art": "farbig", "url": "https://www.fuchs-movesa.ch/de", "text": "Partner von «dr GÜMMELER testet»", "links": [["fuchs-movesa.ch", "https://www.fuchs-movesa.ch/de"]] },
+ { "name": "JOIN Cycling", "logo": "join.svg", "hoehe": 56, "url": "https://join.cc/guemmelertalk", "text": "Trainingspläne, die sich dir anpassen", "links": [["30 Tage gratis testen", "https://join.cc/guemmelertalk"]] },
  { "name": "Velokiste", "logo": null, "url": "https://velokiste.ch/", "text": "Der stylische Velokorb aus Bern", "links": [["velokiste.ch", "https://velokiste.ch/"]] }
 ]

@@ -82,8 +82,8 @@ h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .film button{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit}
 .film button span{position:absolute;left:var(--rand);bottom:28px;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;background:var(--l);color:var(--k);font-weight:700}.film button svg{width:12px;height:14px}
 .partner{padding:64px var(--rand) 56px}.partner h2{font-size:clamp(24px,2.4vw,34px);margin-bottom:28px}
-.partner ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:32px clamp(20px,3vw,44px)}
-.partner li{min-width:0;border-top:2px solid #8d9182;padding-top:8px}.logo{display:flex;align-items:center;height:84px;text-decoration:none}.logo b{font-size:26px}
+.partner ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px clamp(20px,3vw,44px)}
+.partner li{grid-column:span 2;min-width:0;border-top:2px solid #8d9182;padding-top:8px}.logo{display:flex;align-items:center;height:84px;text-decoration:none}.logo b{font-size:26px}
 .logo img{width:auto;object-fit:contain;object-position:0 50%;filter:brightness(0) invert(1)}.logo img.farbig{filter:grayscale(1) invert(1) contrast(1.4);mix-blend-mode:screen}
 .partner div{display:flex;flex-wrap:wrap;gap:0 16px}.partner div a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .folgen{padding:clamp(48px,6vw,88px) var(--rand)}.kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
@@ -108,6 +108,8 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 .etappen{list-style:none;margin:clamp(48px,6vw,88px) 0 0;padding:0}.etappen li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 44px;padding:32px 0;border-top:2px solid var(--k)}.etappen time{font-weight:700}.etappen h2{font-size:clamp(24px,2.8vw,42px)}.etappen p{max-width:58ch;margin-top:12px;font-size:18px}.etappen a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:700}
 .schluss{padding:clamp(56px,7vw,104px) var(--rand)}.schluss blockquote{margin:0 0 32px;font-stretch:125%;font-weight:800;font-size:clamp(34px,6.4vw,96px);line-height:1;color:var(--l);text-wrap:balance}
 .recht h2{font-size:24px;margin:44px 0 0}.recht p,.recht ul{max-width:68ch;margin:12px 0 0}.recht h1{font-size:clamp(34px,5vw,72px)}
+.partner li:nth-child(4):nth-last-child(2),.partner li:nth-child(5):last-child{grid-column:span 3}
+@media (max-width:640px){.partner li:nth-child(n){grid-column:span 3}.partner li:nth-child(3){grid-column:1/-1}}
 @media (max-width:760px){.etappen li{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.marke-oben img{height:64px}.film button span{left:20px;bottom:16px;min-height:48px;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fahrer .foto{transition:none}}
