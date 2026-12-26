@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rm, cp, appendFile } from 'node:fs/promises
 import { PODCAST, YOUTUBE, podcastLesen, youtubeLesen, verbinden, holen } from './folgen.mjs';
 import { createHash } from 'node:crypto';
 import { seite, geschichte, impressum } from './seite.mjs';
+import { buchen } from './buchen.mjs';
 import { textLesen, kurzname } from './texte.mjs';
 import { folgenseite, uebersicht, nichtGefunden, sitemap, robots } from './folgenseiten.mjs';
 
@@ -38,6 +39,7 @@ await mkdir(new URL('fertig/', wurzel), { recursive: true });
 await cp(new URL('bilder/', wurzel), new URL('fertig/bilder/', wurzel), { recursive: true });
 await writeFile(new URL('fertig/index.html', wurzel), seite(neu, await json('daten/partner.json'), await json('daten/projekte.json', []), await json('daten/team.json', []), await json('daten/gaeste.json', []), await json('daten/geschichte.json')));
 await writeFile(new URL('fertig/geschichte.html', wurzel), geschichte(neu, await json('daten/geschichte.json')));
+await writeFile(new URL('fertig/buchen.html', wurzel), buchen(neu, await json('daten/buchen.json')));
 await writeFile(new URL('fertig/impressum.html', wurzel), impressum());
 for (const [i, f] of neu.entries()) {
   await mkdir(new URL(`fertig/folgen/${f.slug}/`, wurzel), { recursive: true });

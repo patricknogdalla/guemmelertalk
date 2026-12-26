@@ -65,7 +65,7 @@ ${fuss()}
 
 export const sitemap = (folgen) => {
   const stand = folgen.map((f) => f.stand).sort().at(-1);
-  const urls = [['', stand], ['folgen/', stand], ['geschichte.html'], ...folgen.filter((f) => !duenn(f)).map((f) => [pfad(f), f.stand])];
+  const urls = [['', stand], ['folgen/', stand], ['buchen.html'], ['geschichte.html'], ...folgen.filter((f) => !duenn(f)).map((f) => [pfad(f), f.stand])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `<url><loc>${ADRESSE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 };
 export const robots = () => `User-agent: *\nAllow: /\n\nSitemap: ${ADRESSE}sitemap.xml\n`;

@@ -1,0 +1,120 @@
+{
+ "titel": "Buch uns oder wirb bei uns",
+ "einstieg": "Wir kommen an deinen Event, als Moderatoren, Speaker oder Gäste und auf Wunsch mit dem ganzen Podcast. Und in unseren Folgen ist Platz für deine Marke.",
+ "events": {
+  "titel": "Uns für deinen Event buchen",
+  "text": "Rennen, Firmenanlass, Messe oder Clubabend: Du kannst einen von uns buchen oder gleich mehrere. Wir reden Mundart, auf Wunsch auch Hochdeutsch.",
+  "angebote": [
+   [
+    "Moderation",
+    "Wir führen durch deinen Anlass, stellen die richtigen Fragen und halten den Ablauf zusammen."
+   ],
+   [
+    "Speaker am Rennen",
+    "Wir kommentieren vom Start bis ins Ziel und erzählen dem Publikum, was im Feld gerade passiert."
+   ],
+   [
+    "Gäste auf deiner Bühne",
+    "Für dein Podium oder deine Talkrunde: Wir reden mit über Rennen, Material und die Schweizer Veloszene."
+   ],
+   [
+    "Live-Podcast",
+    "Wir nehmen eine Folge direkt vor deinem Publikum auf, mit Gästen, die zu deinem Anlass passen."
+   ],
+   [
+    "Deine Idee",
+    "Gemeinsame Ausfahrt, Produktvorstellung oder etwas ganz anderes: Was zu deinem Anlass passt, besprechen wir mit dir."
+   ]
+  ],
+  "knopf": "Event anfragen",
+  "betreff": "Anfrage für einen Event",
+  "mail": [
+   "Hallo zusammen",
+   "",
+   "Anlass:",
+   "Datum und Ort:",
+   "Das stellen wir uns vor (Moderation, Speaker, Gäste, Live-Podcast, eigene Idee):",
+   "",
+   "Name und Telefon:"
+  ],
+  "bild": "bilder/tour-de-suisse.webp",
+  "alt": "Patrick im Gespräch mit Olivier Senn und David Loosli an der Tour de Suisse 2026",
+  "warDa": "Hier waren wir auch schon",
+  "belege": [
+   [
+    "Tour de Suisse 2025 und 2026",
+    "Spezialfolgen, aufgenommen vor Ort",
+    "bilder/tour-de-suisse-logo.svg"
+   ],
+   [
+    "Alpenbrevet 2026",
+    "Speaker am Event"
+   ],
+   [
+    "Gempen Grinder 2025",
+    "Speaker am Gravelrennen"
+   ],
+   [
+    "Gurten Classic 2024",
+    "Speaker am Rennen"
+   ]
+  ]
+ },
+ "referenz": {
+  "titel": "Drei Stunden live auf TV24",
+  "marke": "Tortour, Schaffhausen, 14. August 2026",
+  "text": [
+   "Aldo und Patrick haben die Tortour live im Fernsehen kommentiert. Für «Live on the Edge» begleiteten Kameras sechs Teams über 500 Kilometer, bei knapp 40 Grad. Wir haben erzählt, was unterwegs passiert ist, vom Kettenriss bis zu den grossen Emotionen."
+  ],
+  "zitat": "Genau davon wollen wir mehr.",
+  "bild": "bilder/tortour.webp",
+  "alt": "Aldo und Patrick mit Kopfhörern am Kommentatorentisch der Tortour",
+  "folge": "109cb118-0752-46f9-9b4f-617161855c32",
+  "link": "Die Folge zur Tortour",
+  "mehr": [
+   "Ankündigung der Tortour (Englisch)",
+   "https://tortour.com/en/tortour-live-on-the-edge/"
+  ]
+ },
+ "werbung": {
+  "titel": "Im Podcast werben",
+  "text": "Wir sprechen deine Werbung selbst, in unseren Worten. Du kannst klein anfangen oder das ganze Jahr mitfahren. Unsere Meinung bleibt dabei unsere Meinung.",
+  "zusatz": "Neun von zehn hören uns aus der Schweiz. Die aktuellen Zahlen und unser Partnerdossier schicken wir dir gerne.",
+  "angebote": [
+   [
+    "Einzelne Werbung",
+    "Wir stellen dein Produkt oder deinen Anlass in einer Folge vor. Der Link dazu steht in der Beschreibung."
+   ],
+   [
+    "Kampagne",
+    "Podcast, Reels und Storys zusammen: für eine Neuheit, eine Aktion oder die Wochen vor deinem Event."
+   ],
+   [
+    "Reels und Storys",
+    "Nur Instagram, ohne Podcast. Wir setzen dein Thema in unserem Stil um und veröffentlichen es auf unserem Kanal."
+   ],
+   [
+    "Besuch bei dir",
+    "Wir kommen mit Mikrofon und Kamera vorbei und zeigen, was hinter deiner Marke steckt."
+   ],
+   [
+    "Jahrespartnerschaft",
+    "Das ganze Jahr dabei: im Podcast, auf Instagram und hier auf der Webseite, auf Wunsch mit eigenem Rabattcode."
+   ]
+  ],
+  "knopf": "Werbung anfragen",
+  "betreff": "Anfrage für Werbung im Podcast",
+  "mail": [
+   "Hallo zusammen",
+   "",
+   "Firma oder Marke:",
+   "Das möchten wir bewerben:",
+   "Zeitraum:",
+   "Das interessiert uns (einzelne Werbung, Kampagne, Reels und Storys, Besuch, Jahrespartnerschaft):",
+   "",
+   "Name und Telefon:"
+  ],
+  "bild": "bilder/tisch.webp",
+  "alt": "Micha, Patrick und Aldo am Podcast-Tisch"
+ }
+}
