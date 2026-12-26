@@ -1,4 +1,5 @@
 import { WORT, ZEICHEN } from './zeichen.mjs';
+import { auftaktKopf, auftaktKoerper } from './auftakt.mjs';
 
 export const L = {
   spotify: 'https://open.spotify.com/show/5HGg3O9wFK6GkP3p5HsyuJ',
@@ -21,7 +22,7 @@ const wort = `<svg class="wort" viewBox="12 121 110 26" role="img" aria-label="G
 export const knopf = (text, href, art = '', zeichen = '') => `<a class="knopf ${art}" href="${e(href)}"${/^http/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${zeichen ? z(zeichen) : ''}<span>${text}</span></a>`;
 
 const pfeil = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>';
-// Mit der Maus zeigt Überfahren das Foto und ein Klick führt zur Beschreibung. Mit dem Finger wechselt Antippen nur das Bild, der Knopf «Über mich» führt weiter.
+// Klick oder Antippen wechselt zwischen Linolschnitt und Foto, erst der Knopf «Über mich» führt zur Beschreibung. Mit der Tastatur zeigt der Fokus das Foto und Enter führt weiter.
 const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><img src="bilder/druck-${name.toLowerCase()}.webp" alt="${name} auf dem Rennvelo, als Linolschnitt" style="object-position:${pos}"><img class="foto" src="bilder/${name.toLowerCase()}.webp" alt=""><span class="name">${name}</span><span class="ueber">Über mich ${pfeil}</span></a>`;
 
 const partner = (p) => `<li><a class="logo" href="${e(p.url)}" target="_blank" rel="sponsored noopener" aria-label="Webseite von ${e(p.name)}">${p.logo ? `<img class="${p.art || ''}" src="bilder/${e(p.logo)}" alt="${e(p.name)}" style="height:${p.hoehe}px">` : `<b>${e(p.name)}</b>`}</a><p>${e(p.text)}</p><div>${p.links.map(([t, u]) => `<a href="${e(u)}" target="_blank" rel="sponsored noopener">${e(t)}</a>`).join('')}</div></li>`;
@@ -43,7 +44,7 @@ const projekt = (p, folgen) => {
 
 const portraet = (m) => `<article id="${e(m.name.toLowerCase())}"><img src="bilder/${e(m.name.toLowerCase())}.webp" alt="${e(m.name)}" loading="lazy"><h3>${e(m.name)}</h3><p class="rolle">${e(m.rolle).replace(/\S+-\S+/g, '<span style="white-space:nowrap">$&</span>')}</p><p>${e(m.text)}</p></article>`;
 
-export const kopf = ({ titel, beschreibung, datei = '', ld, bild = `${ADRESSE}bilder/teilen.jpg`, art = 'website', verbergen = false }) => `<!doctype html>
+export const kopf = ({ titel, beschreibung, datei = '', ld, bild = `${ADRESSE}bilder/teilen.jpg`, art = 'website', verbergen = false, auftakt = false }) => `<!doctype html>
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
@@ -76,10 +77,11 @@ header nav .ig{display:flex;padding:11px;margin:0 -10px 0 -11px}header nav .ig .
 .start{padding:28px var(--rand) 40px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
 h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .fahrerfeld{display:flex}.fahrer{position:relative;flex:1 1 0;min-width:0;height:clamp(300px,44vw,640px);overflow:hidden}.fahrer:hover{opacity:1}
-.fahrer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fahrer .foto{object-position:50% 12%;opacity:0;transition:opacity .35s}.fahrer.offen .foto,.fahrer:focus-visible .foto{opacity:1}@media (hover:hover){.fahrer:hover .foto{opacity:1}}
+.fahrer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fahrer .foto{object-position:50% 12%;opacity:0;transition:opacity .35s}.fahrer.offen .foto,.fahrer:focus-visible .foto{opacity:1}
+.lauf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none}.lauf.da{opacity:1}
 .fahrer .name{position:absolute;left:0;bottom:0;background:var(--k);color:var(--c);font-size:clamp(15px,2.2vw,30px);line-height:1;padding:12px 16px}
 .fahrer .ueber{position:absolute;left:0;right:0;bottom:0;height:48px;display:none;align-items:center;justify-content:center;gap:6px;background:var(--l);color:var(--k);font-size:15px;font-weight:700;white-space:nowrap}.fahrer.offen .ueber{display:flex}.fahrer.offen .name{bottom:48px}
-@media (hover:none){.fahrer{-webkit-tap-highlight-color:transparent}.fahrer .name::after{content:'+';margin-left:.4em;color:var(--l)}.fahrer.offen .name::after{content:'–'}}
+.fahrer{-webkit-tap-highlight-color:transparent}.fahrer .name::after{content:'+';margin-left:.4em;color:var(--l)}.fahrer.offen .name::after{content:'–'}@media (hover:hover){.fahrer:hover .name{background:var(--l);color:var(--k)}.fahrer:hover .name::after{color:inherit}}
 @media (max-width:374px){.fahrer .name{padding:12px 8px;font-size:14px}}
 .dunkel{background:var(--d);color:#fff}
 .neu{padding:clamp(40px,5vw,72px) var(--rand) 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px}
@@ -142,8 +144,8 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 @media (max-width:640px){.marke-oben img{height:64px}.film button span{left:20px;bottom:16px;min-height:48px;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fahrer .foto{transition:none}}
 </style>
-</head>
-<body>
+${auftakt ? auftaktKopf : ''}</head>
+<body>${auftakt ? auftaktKoerper : ''}
 <header><a class="marke-oben" href="./" aria-label="Gümmeler Talk, zur Startseite"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="./#folgen">Folgen</a><a href="./#team">Über uns</a><a href="./#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="${L.partnerMail}">Partner werden</a></nav></header>`;
 
 export const fuss = () => `<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div><p class="klein"><a href="folgen/">Alle Folgen</a><a href="geschichte.html">Unsere Geschichte</a><a href="impressum.html">Impressum und Datenschutz</a><a href="https://soulstatik-media.com" target="_blank" rel="noopener">Fotos: Shawn White</a></p></footer>`;
@@ -156,7 +158,7 @@ export function seite(folgen, partnerListe, projekte = [], team = [], gaeste = [
     { '@type': 'WebSite', '@id': `${ADRESSE}#webseite`, name: 'Gümmeler Talk', alternateName: ['Guemmeler Talk', 'guemmelertalk.ch'], url: ADRESSE, inLanguage: 'de-CH', publisher: { '@id': `${ADRESSE}#team` } },
     { '@type': 'Organization', '@id': `${ADRESSE}#team`, name: 'Gümmeler Talk', url: ADRESSE, logo: `${ADRESSE}bilder/symbol.png`, email: 'hallo@guemmelertalk.ch', sameAs: [L.spotify, L.youtube, L.apple, L.instagram] },
     { '@type': 'PodcastSeries', '@id': PODCAST_ID, name: 'Gümmeler Talk', description: beschreibung, url: ADRESSE, image: `${ADRESSE}bilder/teilen.jpg`, inLanguage: 'gsw', genre: 'Radsport', webFeed: 'https://anchor.fm/s/e9ae1778/podcast/rss', author: { '@id': `${ADRESSE}#team` }, sameAs: [L.spotify, L.youtube, L.apple] }] };
-  return `${kopf({ titel: 'Gümmeler Talk – Schweizer Radsport-Podcast auf Mundart', beschreibung, ld })}
+  return `${kopf({ titel: 'Gümmeler Talk – Schweizer Radsport-Podcast auf Mundart', beschreibung, ld, auftakt: true })}
 <main>
 <section><div class="start"><h1>Der Mundart-Podcast rund ums Rennvelo</h1><p>Jeden Donnerstag reden Aldo, Micha und Patrick über Rennen, Profis und Material, über Gravel und Jedermann-Rennen. Mit Fachwissen, Humor und der einen oder anderen Anekdote.</p></div>
 <div class="fahrerfeld">${fahrer('Aldo', '50% 45%')}${fahrer('Micha', '50% 20%')}${fahrer('Patrick', '60% 20%')}</div></section>
@@ -195,18 +197,53 @@ ${fuss()}
       io.observe(film);
     }
   }
-  // Drei Köpfe: Mit dem Finger wechselt Antippen das Bild, ohne wegzuspringen. Erst «Über mich» führt zur Beschreibung.
+  // Drei Köpfe: Klick oder Antippen wechselt das Bild, ohne wegzuspringen. Erst «Über mich» führt zur Beschreibung.
   const feldFahrer = [...document.querySelectorAll('.fahrer')];
-  let finger = false;
+  let zeiger = false, sichtbar = false;
+  // Die Linolschnitte fahren als kurze Schlaufe. Sie kommen erst, wenn die Seite fertig geladen ist, und ruhen, sobald man wegscrollt oder ein Foto offen ist.
+  const fahren = () => feldFahrer.forEach((f) => {
+    const v = f.querySelector('video');
+    if (!v) return;
+    if (sichtbar && !f.classList.contains('offen')) v.play().catch(() => {}); else v.pause();
+  });
+  // Der Film ist ausgeblendet (hidden), gezeigt werden seine 25 Bilder pro Sekunde auf einer Zeichenfläche. So lassen: Ein sichtbarer Film mit so wenig
+  // Bildern bringt Chrome dazu, die ganze Seite auf sein Tempo zu bremsen, und einer mit 60 Bildern braucht dauernd viel Strom.
+  const TAKT = 1 / 25;
+  // Alle drei werden im gleichen Augenblick gemalt, das braucht weniger Strom als drei eigene Takte. Fährt keiner mehr, steht auch die Uhr.
+  const maler = [];
+  let uhr = 0;
+  const malen = () => { if (!maler.map((m) => m()).some(Boolean)) { clearInterval(uhr); uhr = 0; } };
+  const holen = () => {
+    for (const f of feldFahrer) {
+      const druck = f.querySelector('img'), v = document.createElement('video'), c = document.createElement('canvas'), g = c.getContext('2d');
+      v.className = 'lauf-film'; v.hidden = true; v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; v.disableRemotePlayback = true;
+      c.className = 'lauf'; c.width = 432; c.height = 738; c.style.objectPosition = druck.style.objectPosition;
+      for (const x of [v, c]) x.setAttribute('aria-hidden', 'true');
+      let zuletzt = -1;
+      maler.push(() => {
+        if (!v.isConnected || v.paused) return false;
+        const bild = Math.floor(v.currentTime / TAKT);
+        if (v.readyState >= 2 && bild !== zuletzt) { zuletzt = bild; g.drawImage(v, 0, 0, 432, 738); c.classList.add('da'); }
+        return true;
+      });
+      v.addEventListener('playing', () => { uhr ||= setInterval(malen, TAKT * 1000); });
+      v.addEventListener('error', () => { v.remove(); c.remove(); });
+      v.src = druck.getAttribute('src').replace('druck-', 'lauf-').replace('.webp', '.mp4');
+      druck.after(c, v);
+    }
+    new IntersectionObserver(([x]) => { sichtbar = x.isIntersecting; fahren(); }, { threshold: .2 }).observe(document.querySelector('.fahrerfeld'));
+  };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) { if (document.readyState === 'complete') holen(); else addEventListener('load', holen, { once: true }); }
   for (const f of feldFahrer) {
-    f.addEventListener('pointerdown', (x) => { finger = x.pointerType !== 'mouse'; });
+    f.addEventListener('pointerdown', () => { zeiger = true; });
     f.addEventListener('click', (x) => {
-      if (!finger || x.target.closest('.ueber')) return;
+      if (!zeiger || x.target.closest('.ueber')) return;
       x.preventDefault();
       const auf = !f.classList.contains('offen');
       feldFahrer.forEach((y) => y.classList.toggle('offen', y === f && auf));
+      fahren();
     });
-    f.addEventListener('keydown', () => { finger = false; });
+    f.addEventListener('keydown', () => { zeiger = false; });
   }
   // Spotify-Player erst zeigen, wenn er sich bereit meldet. Bis dahin und bei einer Störung bleibt das Bild stehen.
   addEventListener('message', (m) => {
