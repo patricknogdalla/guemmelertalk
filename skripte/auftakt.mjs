@@ -1,6 +1,7 @@
 // Auftakt der Startseite: Der Bär druckt die Seite.
 // Der Bär rollt gross auf das leere Papier, darunter tippt sich GÜMMELER TALK. Dann tritt er an und zieht den Druck hinter sich her:
 // zuerst der Druckgang in Lime, dann die fertige Seite. Am Schluss kommt er klein von links zurück und stellt sich ins Logo.
+// Der Bär fährt gerade: beide Räder senkrecht, gleich hoch, auf einer waagrechten Linie. Das Logo selbst ist schräg gezeichnet, erst beim Ausrollen neigt er sich hinein.
 // Läuft einmal pro Besuch, rund 3,3 Sekunden, Antippen oder Scrollen überspringt ihn. Zum Anschauen jederzeit: ?auftakt
 // Kein Auftakt bei: Sprungmarke in der Adresse, Wechsel von einer anderen Seite der Webseite, «Bewegung reduzieren», Datensparmodus, sehr langsamem Netz.
 import { WORT } from './zeichen.mjs';
@@ -24,7 +25,7 @@ export const auftaktKopf = `<style>
   if (/[?&]auftakt\\b/.test(location.search) || !(gesehen || intern || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || navigator.connection?.downlink < 2)) {
     document.documentElement.classList.add('auftakt');
     // Der Bär lädt zuerst, sonst kommt er im Handynetz zu spät und der Auftakt fällt aus. Die Bilder darunter warten so lange (display:none oben und loading="lazy").
-    const baer = window.auftaktBaer = new Image(); baer.fetchPriority = 'high'; baer.src = 'bilder/auftakt-baer.webp';
+    const baer = window.auftaktBaer = new Image(); baer.fetchPriority = 'high'; baer.src = 'bilder/auftakt-baer-gerade.webp';
     setTimeout(() => document.documentElement.classList.remove('auftakt'), 5000);
   } else for (const n of ['aldo', 'micha', 'patrick']) new Image().src = 'bilder/druck-' + n + '.webp';
 })();
@@ -35,12 +36,17 @@ export const auftaktKoerper = `<script>
 (() => {
   const wurzel = document.documentElement;
   if (!wurzel.classList.contains('auftakt')) return;
-  const PAPIER = '#efeadd', TINTE = '#11120c', LIME = '#c9f31d', BW = 704, BH = 621;
+  const PAPIER = '#efeadd', TINTE = '#11120c', LIME = '#c9f31d';
+  // Eine Zelle der Bilderreihe und darin der Punkt, wo das Vorderrad aufsetzt
+  const BW = 758, BH = 582, RAD = [637, 559];
   // Sekunden: Bär rollt herein, Tippen (Beginn und Abstand der Anschläge), Antritt und Druck, kleiner Bär fährt ins Logo, Schluss
-  const REIN = .65, TIPP = .55, ANSCHLAG = .062, DRUCK = [1.5, 2.6], HEIM = [2.5, 3.2], ENDE = 3.3;
+  const REIN = .65, TIPP = .55, ANSCHLAG = .062, DRUCK = [1.5, 2.6], HEIM = [2.5, 3.2], NEIGT = 2.75, ENDE = 3.32;
+  // Lage des kleinen Bären in seiner Zeichenfläche (perspektivische Abbildung a b c, d e f, g h): gerade auf der Strasse und so wie im Logo gezeichnet.
+  // Die Fläche ist links um 40 breiter als das Logo.
+  const GERADE = [.2717, 0, 24.7188, 0, .2717, 31.25, 0, 0], LOGO = [.1281, -.0062, 59.6497, -.031, .2245, 26.8958, -.0004766, .0000557];
   const neu = (art, id) => { const e = document.createElement(art); e.id = id; e.setAttribute('aria-hidden', 'true'); return e; };
   const leinwand = neu('canvas', 'auftakt'), platte = neu('div', 'auftakt-platte'), klein = neu('canvas', 'auftakt-klein'), baer = window.auftaktBaer;
-  klein.width = 220; klein.height = 194; klein.style.visibility = 'hidden';
+  klein.width = 260; klein.height = 194; klein.style.visibility = 'hidden';
   document.body.prepend(leinwand, platte, klein);
   const g = leinwand.getContext('2d'), kg = klein.getContext('2d'), buchstaben = ${JSON.stringify(buchstaben)}.map((d) => new Path2D(d));
   const klemme = (x) => Math.min(1, Math.max(0, x)), teil = (t, a, b) => klemme((t - a) / (b - a)), misch = (a, b, k) => a + (b - a) * k, weich = (k) => k * k * (3 - 2 * k), aus = (k) => 1 - (1 - k) ** 3;
@@ -108,19 +114,28 @@ export const auftaktKoerper = `<script>
       platte.style.clipPath = 'polygon(' + punkte.join() + ')';
     } else platte.style.clipPath = 'inset(50%)';
 
-    // 3) Der grosse Bär: rollt herein, holt kurz Schwung und tritt an. Bezugspunkt ist das Vorderrad (70 % der Breite, 94 % der Höhe).
+    // 3) Der grosse Bär: rollt herein, holt kurz Schwung und tritt an. Er steht mittig über dem Namen, Bezugspunkt ist das Vorderrad.
     if (d < 1) {
-      const steht = W / 2 + gross * .29, px = misch(misch(-gross * .25, steht, aus(teil(t, 0, REIN))), W + gross * .85, d ** 2.1) - Math.sin(teil(t, DRUCK[0] - .22, DRUCK[0] + .24) * Math.PI) * gross * .05;
+      const steht = W / 2 + gross * .21, px = misch(misch(-gross * .25, steht, aus(teil(t, 0, REIN))), W + gross * .85, d ** 2.1) - Math.sin(teil(t, DRUCK[0] - .22, DRUCK[0] + .24) * Math.PI) * gross * .05;
       const tritte = t / .065 + d * d * 9, zelle = Math.floor(tritte) % 13;
-      g.save(); g.translate(px, strasse); g.rotate(-.245 - .05 * Math.sin(Math.min(1, d * 2.4) * Math.PI));
-      g.drawImage(baer, zelle % 5 * BW, Math.floor(zelle / 5) * BH, BW, BH, -gross * .7, -gross * BH / BW * .94, gross, gross * BH / BW); g.restore();
+      const mass = gross * .95 / BW;
+      g.drawImage(baer, zelle % 5 * BW, Math.floor(zelle / 5) * BH, BW, BH, px - RAD[0] * mass, strasse - RAD[1] * mass, BW * mass, BH * mass);
     }
     // 4) Der kleine Bär kommt von links zurück, rollt aus und steht genau im Logo
     const logo = document.querySelector('.marke-oben img');
     if (logo) {
       const l = logo.getBoundingClientRect(), k = aus(teil(t, HEIM[0], HEIM[1])), rest = Math.max(0, HEIM[1] - t), zelle = 12 - Math.floor(15.4 * (rest < .5 ? rest * rest : rest - .25)) % 13;
-      klein.style.cssText = 'left:' + misch(-l.width * 1.1, l.x, k) + 'px;top:' + l.y + 'px;width:' + l.width + 'px;height:' + l.height + 'px;opacity:' + weg + ';visibility:' + (t < HEIM[0] ? 'hidden' : 'visible');
-      kg.clearRect(0, 0, 220, 194); kg.drawImage(baer, zelle % 5 * BW, Math.floor(zelle / 5) * BH, BW, BH, 0, 0, 220, 194);
+      if (rest < .03) wurzel.classList.remove('auftakt-baer');
+      klein.style.cssText = 'left:' + (misch(-l.width * 1.1, l.x, k) - l.width * 40 / 220) + 'px;top:' + l.y + 'px;width:' + l.width * 260 / 220 + 'px;height:' + l.height + 'px;opacity:' + Math.min(weg, 1 - teil(t, HEIM[1], ENDE)) + ';visibility:' + (t < HEIM[0] ? 'hidden' : 'visible');
+      // Gerade Fahrt, beim Ausrollen geht GERADE über in LOGO, dann blendet er auf das echte Logo über. Die Perspektive entsteht aus schmalen Streifen.
+      const n = weich(teil(t, NEIGT, HEIM[1])), [a, b, c, d, e, f, p, q] = GERADE.map((x, i) => misch(x, LOGO[i], n)), S = n ? BW / 120 : BW;
+      const ort = (x, y) => { const w = p * x + q * y + 1; return [(a * x + b * y + c) / w, (d * x + e * y + f) / w]; };
+      kg.setTransform(1, 0, 0, 1, 0, 0); kg.clearRect(0, 0, 260, 194);
+      for (let x = 0; x < BW - 1; x += S) {
+        const [x0, y0] = ort(x, 0), [x1, y1] = ort(x, BH), [xm, ym] = ort(x, BH / 2), [x2, y2] = ort(x + S, BH / 2), u = Math.min(S + 6, BW - x);
+        kg.setTransform((x2 - xm) / S, (y2 - ym) / S, (x1 - x0) / BH, (y1 - y0) / BH, x0, y0);
+        kg.drawImage(baer, zelle % 5 * BW + x, Math.floor(zelle / 5) * BH, u, BH, 0, 0, u, BH);
+      }
     }
   };
 
