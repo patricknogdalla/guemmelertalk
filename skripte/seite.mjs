@@ -129,7 +129,13 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 @media (max-width:640px){.partner li:nth-child(n){grid-column:span 3}.partner li:nth-child(3){grid-column:1/-1}}
 .team>.werdegang{display:block;border-top:2px solid #3a3d31;margin:0 var(--rand);padding:56px 0 88px}.werdegang ol{list-style:none;margin:36px 0 40px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:10px 20px}
 .werdegang li{display:grid;grid-row:span 3;grid-template-rows:subgrid;position:relative;padding-top:26px;border-top:2px solid var(--l)}.werdegang li::before{content:'';position:absolute;top:-9px;left:0;width:16px;height:16px;border-radius:50%;background:var(--l)}.werdegang time{color:var(--l);font-weight:700}.werdegang strong{font-stretch:125%;font-weight:800;letter-spacing:-.01em;font-size:clamp(18px,1.55vw,25px);line-height:1.15;text-wrap:balance}.werdegang li>span{max-width:30ch;text-wrap:pretty}
-@media (max-width:1000px){.werdegang ol{display:block;margin:28px 0 36px}.werdegang li{display:flex;flex-direction:column;gap:4px;border-top:0;border-left:2px solid var(--l);margin-left:7px;padding:0 0 30px 26px}.werdegang li:last-child{padding-bottom:0}.werdegang li::before{top:4px;left:-9px}.werdegang strong{font-size:22px}}
+.werdegang .zahl{font-weight:inherit;font-variant-numeric:tabular-nums}@media (min-width:1001px){.werdegang ol{margin-top:112px;background:linear-gradient(var(--spur,var(--l)),var(--spur,var(--l))) top/100% 2px no-repeat}.werdegang li{border-color:transparent}}
+.werdegang .baer{position:absolute;right:0;bottom:calc(100% + 2px);width:86px;height:92px;background:url(bilder/baer-fahrt.webp) 0 0/1300% 100%;visibility:hidden}
+.fahrt{--spur:#3a3d31}.fahrt li::after{content:'';position:absolute;top:-2px;left:0;width:100%;height:2px;background:var(--l);transform:scaleX(var(--f,0));transform-origin:0 0}.fahrt li:not(:last-child)::after{width:calc(100% + 20px)}.fahrt li::before{z-index:1;background:#3a3d31}
+.fahrt li>:not(.baer){opacity:.25;transform:translateY(8px);transition:opacity .9s,transform 1s cubic-bezier(.2,.8,.2,1)}.fahrt .da>:not(.baer){opacity:1;transform:none}.fahrt .da>strong{transition-delay:.1s}.fahrt .da>span{transition-delay:.2s}
+.fahrt .da::before{background:var(--l);animation:station 1.1s cubic-bezier(.2,.8,.2,1)}@keyframes station{0%{transform:scale(.4);box-shadow:0 0 0 0 #c8f31dcc}35%{transform:scale(1.35)}100%{transform:none;box-shadow:0 0 0 18px #c8f31d00}}
+@media (max-width:1000px){.werdegang ol{display:block;margin:28px 0 36px}.werdegang li{display:flex;flex-direction:column;gap:4px;border-top:0;border-left:2px solid var(--spur,var(--l));margin-left:7px;padding:0 0 30px 26px}.werdegang li:last-child{padding-bottom:0}.werdegang li::before{top:4px;left:-9px}.werdegang strong{font-size:22px}.werdegang .knopf{position:relative;z-index:1}.werdegang .baer{bottom:auto;top:calc(100% + 22px);width:62px;height:66px}
+.fahrt li::after,.fahrt li:not(:last-child)::after{top:0;left:-2px;width:2px;height:100%;transform:scaleY(var(--f,0));transition:transform .35s linear}}@media (max-width:359px){.werdegang .baer{display:none}}
 .team>.gaeste{display:block;border-top:2px solid #3a3d31;margin:0 var(--rand);padding:56px 0 88px}.gaeste ul{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .gaeste a{display:flex;flex-direction:column;gap:10px;height:100%;padding:18px 20px 24px;border:2px solid #3a3d31;text-decoration:none;transition:background .2s,color .2s,border-color .2s}.gaeste a:hover,.gaeste a:focus-visible{opacity:1;background:var(--l);color:var(--k);border-color:var(--l)}
 .gaeste a span{text-wrap:balance}.gaeste a .rolle{margin:0;font-size:15px}.gaeste a:hover .rolle,.gaeste a:focus-visible .rolle{color:inherit}.gaeste strong{font-family:Archivo,'Arial Black',sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.01em;font-size:min(1.95vw,28px);line-height:1.1}
@@ -168,7 +174,7 @@ ${film(n)}</section>
 <section class="folgen" id="folgen"><div class="kopf"><h2>${anzahl} Folgen zum Nachhören</h2><label class="suche">Folge suchen<input id="suche" type="search" placeholder="Gast, Rennen oder Thema" autocomplete="off"></label></div>
 <div class="karten">${folgen.map(karte).join('\n')}</div>
 <div class="mehr"><button class="knopf" type="button" id="mehr">Mehr Folgen zeigen</button><a class="alle" href="folgen/">Alle Folgen mit Beschreibung</a><p id="stand" role="status"></p></div></section>
-<section class="dunkel team" id="team"><img src="bilder/gruppe.webp" srcset="bilder/gruppe-klein.webp 1000w,bilder/gruppe.webp 2200w" sizes="100vw" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"><div><h2>Drei Mann in der Fluchtgruppe</h2><div class="text"><p>Seit Dezember 2023 dreht sich im Gümmeler Talk alles ums Rennvelo und was sonst noch einen Dropbar hat. Was ist im Rennen wirklich passiert? Welches Material taugt etwas? Und wie lebt es sich als Profi?</p><p>Darüber reden wir zu dritt und mit Gästen, die es wissen, und zwar querbeet: mit Profis, mit Stimmen vom Schweizer Fernsehen und mit Leuten aus der Community.</p><p>Vor allem aber sind wir selbst grosse Velofans. Darum geht es auch um Gravel, Jedermann-Rennen und ganz normale Ausfahrten.</p></div></div><div class="koepfe">${team.map(portraet).join('\n')}</div><div class="boygroup"><blockquote>«Und zusammen sind wir eine Boygroup.»</blockquote><p>Das sagt Aldo bei jeder Gelegenheit.</p></div>${werdegang ? `<div class="werdegang" id="geschichte"><h2>Wie alles anfing</h2><ol>${werdegang.etappen.map((x) => `<li><time>${e(x.zeit)}</time><strong>${e(x.titel).replace('{anzahl}', folgen.length)}</strong><span>${e(x.kurz)}</span></li>`).join('')}</ol>${knopf('Die ganze Geschichte', 'geschichte.html', 'lime')}</div>` : ''}${gaeste.length ? `<div class="gaeste"><h2>Bei uns am Mikrofon</h2><ul>${gaeste.map(gast).join('')}</ul></div>` : ''}</section>
+<section class="dunkel team" id="team"><img src="bilder/gruppe.webp" srcset="bilder/gruppe-klein.webp 1000w,bilder/gruppe.webp 2200w" sizes="100vw" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"><div><h2>Drei Mann in der Fluchtgruppe</h2><div class="text"><p>Seit Dezember 2023 dreht sich im Gümmeler Talk alles ums Rennvelo und was sonst noch einen Dropbar hat. Was ist im Rennen wirklich passiert? Welches Material taugt etwas? Und wie lebt es sich als Profi?</p><p>Darüber reden wir zu dritt und mit Gästen, die es wissen, und zwar querbeet: mit Profis, mit Stimmen vom Schweizer Fernsehen und mit Leuten aus der Community.</p><p>Vor allem aber sind wir selbst grosse Velofans. Darum geht es auch um Gravel, Jedermann-Rennen und ganz normale Ausfahrten.</p></div></div><div class="koepfe">${team.map(portraet).join('\n')}</div><div class="boygroup"><blockquote>«Und zusammen sind wir eine Boygroup.»</blockquote><p>Das sagt Aldo bei jeder Gelegenheit.</p></div>${werdegang ? `<div class="werdegang" id="geschichte"><h2>Wie alles anfing</h2><ol>${werdegang.etappen.map((x) => `<li><time>${e(x.zeit)}</time><strong>${e(x.titel).replace('{anzahl}', `<b class="zahl">${folgen.length}</b>`)}</strong><span>${e(x.kurz)}</span></li>`).join('')}</ol>${knopf('Die ganze Geschichte', 'geschichte.html', 'lime')}</div>` : ''}${gaeste.length ? `<div class="gaeste"><h2>Bei uns am Mikrofon</h2><ul>${gaeste.map(gast).join('')}</ul></div>` : ''}</section>
 <section class="projekte" id="projekte"><h2>Vor Ort, wo Radsport entsteht</h2><div>${projekte.map((p) => projekt(p, folgen)).join('\n')}</div></section>
 <section class="halb lime" id="partner"><div><h2>Fahr mit uns als Partner</h2><p>Zeig deine Marke dort, wo die Schweizer Velo-Community zuhört: in bisher ${anzahl} Folgen und rund ${stunden} Stunden Gespräch, dazu in Videos, Reels und Produkttests.</p>${knopf('Zusammenarbeit anfragen', L.partnerMail, 'voll')}</div><img src="bilder/tisch.webp" alt="Micha, Patrick und Aldo am Podcast-Tisch" loading="lazy"></section>
 <section class="halb rueck"><img src="bilder/jubel.webp" alt="Micha, Patrick und Aldo jubeln an den Mikrofonen" loading="lazy"><div><h2>Häng dich an unser Hinterrad</h2><p>Stell uns deine Frage für die nächste Folge, mach bei Verlosungen mit und schau hinter die Kulissen.</p>${knopf('@guemmelertalk auf Instagram', L.instagram, 'voll', 'ig')}</div></section>
@@ -251,6 +257,42 @@ ${fuss()}
     });
     f.addEventListener('focus', fotos);
     f.addEventListener('keydown', () => { zeiger = false; });
+  }
+  // «Wie alles anfing»: Der Bär fährt einmal der Linie entlang, jede Station leuchtet auf, wenn er vorbeikommt, und die Folgenzahl zählt mit wie ein Kilometerzähler.
+  // Am Handy füllt sich die Linie beim Scrollen, am Schluss rollt der Bär hinter dem Knopf hervor. Mit «Bewegung reduzieren» steht alles fertig da.
+  const weg = document.querySelector('.werdegang');
+  if (weg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const liste = weg.querySelector('ol'), etappen = [...liste.children], letzte = etappen.at(-1), zahl = weg.querySelector('.zahl'), anzahl = zahl ? +zahl.textContent : 0;
+    const breit = matchMedia('(min-width:1001px)'), baer = document.createElement('i'), klemme = (x) => Math.min(1, Math.max(0, x));
+    let faehrt = false, gezaehlt = false;
+    baer.className = 'baer'; baer.setAttribute('aria-hidden', 'true');
+    weg.classList.add('fahrt');
+    const fuellen = (li, f) => { if (f > (li.f || 0)) { li.f = f; li.style.setProperty('--f', f); li.classList.add('da'); } };
+    const zaehlen = (k) => { if (zahl) zahl.textContent = String(Math.round(anzahl * k)).padStart(String(anzahl).length, '0'); };
+    const ablauf = (dauer, tun) => { let ab; const s = (t) => { ab ??= t; const k = klemme((t - ab) / dauer); tun(k); if (k < 1) requestAnimationFrame(s); }; requestAnimationFrame(s); };
+    const stellen = (rest, bild) => { baer.style.transform = 'translateX(' + -rest + 'px)'; baer.style.backgroundPositionX = Math.floor(bild) % 13 / 12 * 100 + '%'; };
+    // Gleichmässig: von Station zu Station immer gleich lang (1,1 Sekunden), nach der letzten rollt der Bär sanft aus. Massgebend ist das Vorderrad.
+    const quer = () => {
+      const W = liste.clientWidth, links = liste.getBoundingClientRect().left, vorn = baer.offsetWidth * .19, orte = etappen.map((li) => li.offsetLeft - liste.offsetLeft), ziel = orte.at(-1);
+      const feld = orte[1] - orte[0], tempo = feld / 1100, bremst = ziel + links + vorn, rest = W + links - bremst, dauer = (bremst + 2 * rest) / tempo;
+      gezaehlt = true; baer.style.visibility = 'visible';
+      ablauf(dauer, (k) => {
+        const s = k * dauer * tempo, x = s - bremst, p = x < 0 ? s : bremst + x - x * x / (4 * rest), rad = p - links - vorn + vorn * klemme((p - bremst) / rest);
+        stellen(W + links - p, p / feld * 18);
+        etappen.forEach((li, i) => fuellen(li, klemme((rad - orte[i]) / (li !== letzte ? feld : W - ziel))));
+        zaehlen(klemme(rad / ziel));
+      });
+    };
+    const hoch = () => {
+      if (breit.matches || faehrt) return;
+      for (const li of etappen) { const r = li.getBoundingClientRect(); fuellen(li, klemme((innerHeight * .72 - r.top) / r.height)); }
+      if (letzte.f && !gezaehlt) { gezaehlt = true; ablauf(1400, (k) => zaehlen(1 - (1 - k) ** 2)); }
+      if (letzte.f === 1) { faehrt = true; removeEventListener('scroll', hoch); const weit = liste.clientWidth - baer.offsetWidth - 20; baer.style.visibility = 'visible'; ablauf(2600, (k) => { const p = 1 - (1 - k) ** 2; stellen(weit * (1 - p), weit * p / 14); }); }
+    };
+    // Die Bilder des Bären kommen erst, wenn man in die Nähe scrollt. Er fährt los, sobald sie bereit sind, spätestens nach 1,5 Sekunden.
+    const bereit = () => { const b = new Image(); b.src = getComputedStyle(baer).backgroundImage.slice(5, -2); return Promise.race([b.decode().catch(() => {}), new Promise((ja) => setTimeout(ja, 1500))]); };
+    new IntersectionObserver(([x], io) => { if (x.isIntersecting) { io.disconnect(); letzte.append(baer); addEventListener('scroll', hoch, { passive: true }); hoch(); } }, { rootMargin: '600px' }).observe(liste);
+    new IntersectionObserver(([x], io) => { if (x.isIntersecting && breit.matches && !faehrt) { io.disconnect(); faehrt = true; if (!baer.isConnected) letzte.append(baer); bereit().then(() => { if (breit.matches) quer(); else { faehrt = false; hoch(); } }); } }, { threshold: .6 }).observe(liste);
   }
   // Spotify-Player erst zeigen, wenn er sich bereit meldet. Bis dahin und bei einer Störung bleibt das Bild stehen.
   addEventListener('message', (m) => {
