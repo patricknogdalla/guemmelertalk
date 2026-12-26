@@ -87,6 +87,8 @@ h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .knoepfe{display:flex;flex-wrap:wrap;gap:12px}
 .film{position:relative;margin:0 auto;width:min(100%,calc(86vh*16/9));aspect-ratio:16/9;background:#000;overflow:hidden}
 .film>img,.film button img,.film iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+/* Handy: Player grösser laden und auf 70 % verkleinern, sonst deckt der Werbehinweis von YouTube das halbe Bild zu. Der Hinweis bleibt sichtbar (Pflicht). */
+@media(max-width:700px){.film iframe{inset:0 auto auto 0;width:142.858%;height:142.858%;transform:scale(.7);transform-origin:0 0}}
 .film button{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit}
 .film button span{position:absolute;left:var(--rand);bottom:28px;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;background:var(--l);color:var(--k);font-weight:700}.film button svg{width:12px;height:14px}
 .partner{padding:64px var(--rand) 56px}.partner h2{font-size:clamp(24px,2.4vw,34px);margin-bottom:28px}
