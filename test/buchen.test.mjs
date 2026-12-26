@@ -16,11 +16,26 @@ test('Startseite führt zu beiden Angeboten, und die Sprungziele gibt es', () =>
   }
 });
 
-test('Der Knopf oben ist auf jeder Seite und stimmt auch in Unterordnern', async () => {
-  assert.match(start, /<a class="knopf" href="buchen\.html">/);
-  assert.match(geschichte(folgen, await json('geschichte')), /<a class="knopf" href="buchen\.html">/);
-  assert.match(uebersicht(folgen), /<a class="knopf" href="\/buchen\.html">/);
+const oben = (h) => h.match(/<header>[\s\S]*?<\/header>/)[0];
+
+test('«Buchen und werben» steht auf jeder Seite oben als gleicher Punkt wie die anderen, auch in Unterordnern', async () => {
+  const seiten = [start, html, geschichte(folgen, await json('geschichte')), uebersicht(folgen)];
+  for (const h of seiten) {
+    const punkte = [...oben(h).match(/<nav[\s\S]*<\/nav>/)[0].matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)];
+    assert.deepEqual(punkte.map((p) => p[2]), ['Folgen', 'Über uns', 'Partner', 'Buchen und werben']);
+    assert.doesNotMatch(oben(h), /class="knopf/);
+  }
+  assert.match(oben(start), /<a href="buchen\.html">/);
+  assert.match(oben(uebersicht(folgen)), /<a href="\/buchen\.html">/);
   assert.match(sitemap(folgen.map((f) => ({ ...f, inhalt: { teile: [], kapitel: [] } }))), /guemmelertalk\.ch\/buchen\.html/);
+});
+
+test('Der Strich steht nur unter dem Bereich, in dem man gerade ist', async () => {
+  const aktiv = (h) => [...oben(h).matchAll(/aria-current="(\w+)">([^<]*)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(aktiv(start), []);
+  assert.deepEqual(aktiv(html), [['page', 'Buchen und werben']]);
+  assert.deepEqual(aktiv(geschichte(folgen, await json('geschichte'))), [['true', 'Über uns']]);
+  assert.deepEqual(aktiv(uebersicht(folgen)), [['true', 'Folgen']]);
 });
 
 test('Beide Anfragen öffnen eine Mail an hallo@ mit Betreff und Fragen', () => {

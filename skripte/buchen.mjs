@@ -7,7 +7,7 @@ const liste = (b) => `<ul class="angebote">${b.angebote.map(([t, x]) => `<li><h3
 
 export function buchen(folgen, { titel, einstieg, events, referenz, werbung }) {
   const folge = folgen.find((f) => f.id === referenz.folge);
-  return `${kopf({ titel: 'Moderation, Live-Podcast und Werbung buchen | Gümmeler Talk', beschreibung: 'Den Gümmeler Talk buchen: Moderation, Speaker, Gäste und Live-Podcast für Velo-Events, dazu Werbung im Podcast, einzeln, als Kampagne oder als Jahrespartner.', datei: 'buchen.html' })}
+  return `${kopf({ titel: 'Moderation, Live-Podcast und Werbung buchen | Gümmeler Talk', beschreibung: 'Den Gümmeler Talk buchen: Moderation, Speaker, Gäste und Live-Podcast für Radsport-Events, dazu Werbung im Podcast, einzeln, als Kampagne oder als Jahrespartner.', datei: 'buchen.html' })}
 <main>
 <section class="start buchen"><h1>${e(titel)}</h1><div><p>${e(einstieg)}</p><div class="knoepfe">${knopf('Für Events', '#events', 'voll')}${knopf('Werbung', '#werbung')}</div></div></section>
 <section class="angebot lime" id="events">${angebote(events)}${knopf(e(events.knopf), anfrage(events), 'voll', 'ml')}</div>${liste(events)}</section>

@@ -24,6 +24,10 @@ const pfeil = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" strok
 // Klick oder Antippen wechselt zwischen Linolschnitt und Foto, erst der Knopf «Über mich» führt zur Beschreibung. Mit der Tastatur zeigt der Fokus das Foto und Enter führt weiter.
 const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><img src="bilder/druck-${name.toLowerCase()}.webp" alt="${name} auf dem Rennvelo, als Linolschnitt" loading="lazy" style="object-position:${pos}"><img class="foto" data-src="bilder/${name.toLowerCase()}.webp" alt=""><span class="name">${name}</span><span class="ueber">Über mich ${pfeil}</span></a>`;
 
+// Vier gleiche Punkte in der Kopfzeile. Der Bereich, in dem man gerade ist, bekommt einen Strich darunter.
+const PUNKTE = [['Folgen', './#folgen', /^folgen\//], ['Über uns', './#team', /^geschichte\.html$/], ['Partner', './#unsere-partner'], ['Buchen und werben', 'buchen.html', /^buchen\.html$/]];
+const menue = (datei) => PUNKTE.map(([text, ziel, hier]) => `<a href="${ziel}"${hier?.test(datei) ? ` aria-current="${ziel === datei ? 'page' : 'true'}"` : ''}>${text}</a>`).join('');
+
 const partner = (p) => `<li><a class="logo" href="${e(p.url)}" target="_blank" rel="sponsored noopener" aria-label="Webseite von ${e(p.name)}">${p.logo ? `<img class="${p.art || ''}" src="bilder/${e(p.logo)}" alt="${e(p.name)}" style="height:${p.hoehe}px">` : `<b>${e(p.name)}</b>`}</a><p>${e(p.text)}</p><div>${p.links.map(([t, u]) => `<a href="${e(u)}" target="_blank" rel="sponsored noopener">${e(t)}</a>`).join('')}</div></li>`;
 
 export const film = (f) => f.video
@@ -71,8 +75,14 @@ h1,h2{margin:0;line-height:1.03}h2{font-size:clamp(28px,3.6vw,52px)}
 .knopf.voll{background:var(--k);color:var(--c);border-color:var(--k)}.knopf.lime{background:var(--l);color:var(--k);border-color:var(--l)}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding:20px var(--rand)}
 .marke-oben{display:flex;align-items:center;gap:14px}.marke-oben:hover{opacity:1}.marke-oben img{height:76px;width:auto}
-header nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px}header nav a{padding:12px 0;font-weight:600;text-decoration:none}
-header nav .ig{display:flex;padding:11px;margin:0 -10px 0 -11px}header nav .ig .z{width:26px;height:26px}header nav .knopf{min-height:48px;padding:0 20px;font-weight:700}
+header nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;margin-left:auto}header nav a{padding:12px 0;font-weight:600;text-decoration:none;white-space:nowrap}
+header nav a[aria-current]{background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/100% 3px no-repeat}
+header .ig{display:flex;padding:11px;margin:0 -11px}header .ig .z{width:26px;height:26px}
+/* Tablet und Handy: Instagram neben dem Logo, die vier Punkte zusammen auf einer eigenen Zeile. */
+@media (max-width:920px){header{gap:8px}header nav{order:1;flex-basis:100%;margin:0}header .ig{margin-left:0}}
+@media (max-width:520px){header nav{justify-content:space-between;gap:0 8px;font-size:clamp(14px,4vw,17px)}}
+@media (max-width:400px){header nav{font-stretch:90%}}
+@media (max-width:350px){header .marke-oben{gap:8px}header .marke-oben img{height:54px}header .wort{height:36px}}
 .start{padding:28px var(--rand) 40px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
 h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .fahrerfeld{display:flex}.fahrer{position:relative;flex:1 1 0;min-width:0;height:clamp(300px,44vw,640px);overflow:hidden}.fahrer:hover{opacity:1}
@@ -162,7 +172,7 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 </style>
 </head>
 <body>${auftakt ? auftaktKoerper : ''}
-<header><a class="marke-oben" href="./" aria-label="Gümmeler Talk, zur Startseite"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="./#folgen">Folgen</a><a href="./#team">Über uns</a><a href="./#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="buchen.html">Buchen und werben</a></nav></header>`;
+<header><a class="marke-oben" href="./" aria-label="Gümmeler Talk, zur Startseite"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation">${menue(datei)}</nav><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a></header>`;
 
 export const fuss = () => `<footer class="dunkel"><div><img src="bilder/baer-hell.svg" alt="">${wort}</div><div>${[['sp', 'Spotify', L.spotify], ['yt', 'YouTube', L.youtube], ['ap', 'Apple Podcasts', L.apple], ['ig', 'Instagram', L.instagram], ['ml', 'hallo@guemmelertalk.ch', L.mail]].map(([i, t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${z(i)}<span>${t}</span></a>`).join('')}</div><p class="klein"><a href="folgen/">Alle Folgen</a><a href="buchen.html">Buchen und werben</a><a href="geschichte.html">Unsere Geschichte</a><a href="impressum.html">Impressum und Datenschutz</a><a href="https://soulstatik-media.com" target="_blank" rel="noopener">Fotos: Shawn White</a></p></footer>`;
 
@@ -186,7 +196,7 @@ ${film(n)}</section>
 <div class="mehr"><button class="knopf" type="button" id="mehr">Mehr Folgen zeigen</button><a class="alle" href="folgen/">Alle Folgen mit Beschreibung</a><p id="stand" role="status"></p></div></section>
 <section class="dunkel team" id="team"><img src="bilder/gruppe.webp" srcset="bilder/gruppe-klein.webp 1000w,bilder/gruppe.webp 2200w" sizes="100vw" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"><div><h2>Drei Mann in der Fluchtgruppe</h2><div class="text"><p>Seit Dezember 2023 dreht sich im Gümmeler Talk alles ums Rennvelo und was sonst noch einen Dropbar hat. Was ist im Rennen wirklich passiert? Welches Material taugt etwas? Und wie lebt es sich als Profi?</p><p>Darüber reden wir zu dritt und mit Gästen, die es wissen, und zwar querbeet: mit Profis, mit Stimmen vom Schweizer Fernsehen und mit Leuten aus der Community.</p><p>Vor allem aber sind wir selbst grosse Velofans. Darum geht es auch um Gravel, Jedermann-Rennen und ganz normale Ausfahrten.</p></div></div><div class="koepfe">${team.map(portraet).join('\n')}</div><div class="boygroup"><blockquote>«Und zusammen sind wir eine Boygroup.»</blockquote><p>Das sagt Aldo bei jeder Gelegenheit.</p></div>${werdegang ? `<div class="werdegang" id="geschichte"><h2>Wie alles anfing</h2><ol>${werdegang.etappen.map((x) => `<li><time>${e(x.zeit)}</time><strong>${e(x.titel).replace('{anzahl}', `<b class="zahl">${folgen.length}</b>`)}</strong><span>${e(x.kurz)}</span></li>`).join('')}</ol>${knopf('Die ganze Geschichte', 'geschichte.html', 'lime')}</div>` : ''}${gaeste.length ? `<div class="gaeste"><h2>Bei uns am Mikrofon</h2><ul>${gaeste.map(gast).join('')}</ul></div>` : ''}</section>
 <section class="projekte" id="projekte"><h2>Vor Ort, wo Radsport entsteht</h2><div>${projekte.map((p) => projekt(p, folgen)).join('\n')}</div></section>
-<section class="halb wege" id="partner"><div class="lime"><h2>Hol uns an deinen Event</h2><p>Wir moderieren, kommentieren dein Rennen, reden als Gäste mit oder nehmen den Podcast live vor deinem Publikum auf.</p>${knopf('Uns buchen', 'buchen.html#events', 'voll')}</div><div class="dunkel"><h2>Fahr mit uns als Partner</h2><p>Einzelne Werbung, Kampagne oder ein ganzes Jahr: Zeig deine Marke dort, wo die Schweizer Velo-Community zuhört, in bisher ${anzahl} Folgen und rund ${stunden} Stunden Gespräch.</p>${knopf('Im Podcast werben', 'buchen.html#werbung', 'lime')}</div></section>
+<section class="halb wege" id="partner"><div class="lime"><h2>Hol uns an deinen Event</h2><p>Wir moderieren, kommentieren deinen Radsport-Event, reden als Gäste mit oder nehmen den Podcast live vor deinem Publikum auf.</p>${knopf('Uns buchen', 'buchen.html#events', 'voll')}</div><div class="dunkel"><h2>Fahr mit uns als Partner</h2><p>Einzelne Werbung, Kampagne oder ein ganzes Jahr: Zeig deine Marke dort, wo die Schweizer Velo-Community zuhört, in bisher ${anzahl} Folgen und rund ${stunden} Stunden Gespräch.</p>${knopf('Im Podcast werben', 'buchen.html#werbung', 'lime')}</div></section>
 <section class="halb rueck"><img src="bilder/jubel.webp" alt="Micha, Patrick und Aldo jubeln an den Mikrofonen" loading="lazy"><div><h2>Häng dich an unser Hinterrad</h2><p>Stell uns deine Frage für die nächste Folge, mach bei Verlosungen mit und schau hinter die Kulissen.</p>${knopf('@guemmelertalk auf Instagram', L.instagram, 'voll', 'ig')}</div></section>
 </main>
 ${fuss()}
