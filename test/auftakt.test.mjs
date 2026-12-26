@@ -21,3 +21,11 @@ test('Skripte gültig, Dateien klein: Bär unter 400 KB, alle drei Schlaufen zus
 test('Die Schlaufen stehen nicht im HTML, sie werden erst nach dem Laden der Seite geholt', () => {
   assert.doesNotMatch(html.replace(/<script>[\s\S]*?<\/script>/g, ''), /lauf-|<video/);
 });
+
+test('Der Bär lädt vor der Schrift, die Bilder darunter warten: sonst fällt der Auftakt im Handynetz aus', () => {
+  assert.ok(html.indexOf("baer.src = 'bilder/auftakt-baer.webp'") < html.indexOf('rel="stylesheet"'));
+  for (const n of ['aldo', 'micha', 'patrick']) {
+    assert.match(html, new RegExp(`src="bilder/druck-${n}\\.webp"[^>]*loading="lazy"`));
+    assert.match(html, new RegExp(`class="foto" data-src="bilder/${n}\\.webp"`));
+  }
+});

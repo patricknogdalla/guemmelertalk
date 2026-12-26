@@ -23,13 +23,13 @@ export const knopf = (text, href, art = '', zeichen = '') => `<a class="knopf ${
 
 const pfeil = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>';
 // Klick oder Antippen wechselt zwischen Linolschnitt und Foto, erst der Knopf «Über mich» führt zur Beschreibung. Mit der Tastatur zeigt der Fokus das Foto und Enter führt weiter.
-const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><img src="bilder/druck-${name.toLowerCase()}.webp" alt="${name} auf dem Rennvelo, als Linolschnitt" style="object-position:${pos}"><img class="foto" src="bilder/${name.toLowerCase()}.webp" alt=""><span class="name">${name}</span><span class="ueber">Über mich ${pfeil}</span></a>`;
+const fahrer = (name, pos) => `<a class="fahrer" href="#${name.toLowerCase()}"><img src="bilder/druck-${name.toLowerCase()}.webp" alt="${name} auf dem Rennvelo, als Linolschnitt" loading="lazy" style="object-position:${pos}"><img class="foto" data-src="bilder/${name.toLowerCase()}.webp" alt=""><span class="name">${name}</span><span class="ueber">Über mich ${pfeil}</span></a>`;
 
 const partner = (p) => `<li><a class="logo" href="${e(p.url)}" target="_blank" rel="sponsored noopener" aria-label="Webseite von ${e(p.name)}">${p.logo ? `<img class="${p.art || ''}" src="bilder/${e(p.logo)}" alt="${e(p.name)}" style="height:${p.hoehe}px">` : `<b>${e(p.name)}</b>`}</a><p>${e(p.text)}</p><div>${p.links.map(([t, u]) => `<a href="${e(u)}" target="_blank" rel="sponsored noopener">${e(t)}</a>`).join('')}</div></li>`;
 
 export const film = (f) => f.video
-  ? `<div class="film" data-video="${e(f.video)}"><button type="button"><img src="https://i.ytimg.com/vi/${e(f.video)}/maxresdefault.jpg" alt="" referrerpolicy="no-referrer"><span><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg>Video abspielen</span></button></div>`
-  : `<div class="film"><img src="bilder/gruppe.webp" alt="Micha, Patrick und Aldo im Podcast-Studio"></div>`;
+  ? `<div class="film" data-video="${e(f.video)}"><button type="button"><img src="https://i.ytimg.com/vi/${e(f.video)}/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg>Video abspielen</span></button></div>`
+  : `<div class="film"><img src="bilder/gruppe.webp" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"></div>`;
 
 const karte = (f, i) => `<a class="karte" href="${e(f.link)}" target="_blank" rel="noopener" data-text="${e(falten(`${f.roh} ${datum(f.datum)} folge ${f.nummer}`))}"${i > 3 || i === 0 ? ' hidden' : ''}><span class="oben"><span>Folge ${f.nummer}</span><span>${f.minuten} Min.</span></span><span><strong>${e(f.titel)}${f.zusatz ? ` – ${e(f.zusatz)}` : ''}</strong><span class="tag">${datum(f.datum)}</span></span></a>`;
 
@@ -56,7 +56,7 @@ ${TESTPHASE || verbergen ? '<meta name="robots" content="noindex">\n' : '<meta n
 <meta name="theme-color" content="#efeadd">
 <link rel="icon" href="bilder/symbol.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="bilder/symbol.png">
 <link rel="alternate" type="application/rss+xml" title="Gümmeler Talk" href="https://anchor.fm/s/e9ae1778/podcast/rss">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${auftakt ? auftaktKopf : ''}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <style>
@@ -144,7 +144,7 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 @media (max-width:640px){.marke-oben img{height:64px}.film button span{left:20px;bottom:16px;min-height:48px;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fahrer .foto{transition:none}}
 </style>
-${auftakt ? auftaktKopf : ''}</head>
+</head>
 <body>${auftakt ? auftaktKoerper : ''}
 <header><a class="marke-oben" href="./" aria-label="Gümmeler Talk, zur Startseite"><img src="bilder/baer.svg" alt="">${wort}</a><nav aria-label="Hauptnavigation"><a href="./#folgen">Folgen</a><a href="./#team">Über uns</a><a href="./#unsere-partner">Partner</a><a class="ig" href="${L.instagram}" target="_blank" rel="noopener" aria-label="Gümmeler Talk auf Instagram">${z('ig')}</a><a class="knopf" href="${L.partnerMail}">Partner werden</a></nav></header>`;
 
@@ -199,6 +199,12 @@ ${fuss()}
   }
   // Drei Köpfe: Klick oder Antippen wechselt das Bild, ohne wegzuspringen. Erst «Über mich» führt zur Beschreibung.
   const feldFahrer = [...document.querySelectorAll('.fahrer')];
+  // Reihenfolge fürs Handynetz: zuerst die Seite, dann die drei stehenden Linolschnitte, erst danach Fotos (sieht man nur auf Klick) und Schlaufen.
+  const seiteDa = new Promise((r) => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
+  const druckeDa = feldFahrer.map((f) => f.querySelector('img')).map((i) => (i.complete && i.naturalWidth ? 0 : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })));
+  const nachLaden = (tun) => Promise.all([seiteDa, ...druckeDa]).then(tun);
+  const fotos = () => { for (const f of document.querySelectorAll('.foto[data-src]')) { f.src = f.dataset.src; f.removeAttribute('data-src'); } };
+  nachLaden(fotos);
   let zeiger = false, sichtbar = false;
   // Die Linolschnitte fahren als kurze Schlaufe. Sie kommen erst, wenn die Seite fertig geladen ist, und ruhen, sobald man wegscrollt oder ein Foto offen ist.
   const fahren = () => feldFahrer.forEach((f) => {
@@ -233,9 +239,9 @@ ${fuss()}
     }
     new IntersectionObserver(([x]) => { sichtbar = x.isIntersecting; fahren(); }, { threshold: .2 }).observe(document.querySelector('.fahrerfeld'));
   };
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) { if (document.readyState === 'complete') holen(); else addEventListener('load', holen, { once: true }); }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) nachLaden(holen);
   for (const f of feldFahrer) {
-    f.addEventListener('pointerdown', () => { zeiger = true; });
+    f.addEventListener('pointerdown', () => { zeiger = true; fotos(); });
     f.addEventListener('click', (x) => {
       if (!zeiger || x.target.closest('.ueber')) return;
       x.preventDefault();
@@ -243,6 +249,7 @@ ${fuss()}
       feldFahrer.forEach((y) => y.classList.toggle('offen', y === f && auf));
       fahren();
     });
+    f.addEventListener('focus', fotos);
     f.addEventListener('keydown', () => { zeiger = false; });
   }
   // Spotify-Player erst zeigen, wenn er sich bereit meldet. Bis dahin und bei einer Störung bleibt das Bild stehen.

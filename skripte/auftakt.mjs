@@ -2,7 +2,7 @@
 // Der Bär rollt gross auf das leere Papier, darunter tippt sich GÜMMELER TALK. Dann tritt er an und zieht den Druck hinter sich her:
 // zuerst der Druckgang in Lime, dann die fertige Seite. Am Schluss kommt er klein von links zurück und stellt sich ins Logo.
 // Läuft einmal pro Besuch, rund 3,3 Sekunden, Antippen oder Scrollen überspringt ihn. Zum Anschauen jederzeit: ?auftakt
-// Kein Auftakt bei: Sprungmarke in der Adresse, Wechsel von einer anderen Seite der Webseite, «Bewegung reduzieren», Datensparmodus.
+// Kein Auftakt bei: Sprungmarke in der Adresse, Wechsel von einer anderen Seite der Webseite, «Bewegung reduzieren», Datensparmodus, sehr langsamem Netz.
 import { WORT } from './zeichen.mjs';
 
 // Der Schriftzug ist ein einziger Pfad. ANZAHL sagt, wie viele Teile zu jedem Buchstaben gehören (das Ü hat drei, R und A haben ein Loch).
@@ -10,17 +10,23 @@ const ANZAHL = [1, 3, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1];
 const teile = WORT.match(/ d="([^"]+)"/)[1].split(/(?=M)/);
 const buchstaben = ANZAHL.map((n) => teile.splice(0, n).join(''));
 
+// Muss im Kopf vor der Schrift stehen: Ein Skript nach einer Gestaltungsdatei wartet auf sie, und der Bär käme im Handynetz zu spät.
 export const auftaktKopf = `<style>
 .auftakt::before{content:'';position:fixed;inset:0;z-index:99;background:#efeadd;animation:auftakt-weg 0s 5s forwards}@keyframes auftakt-weg{to{visibility:hidden}}
 #auftakt{position:fixed;inset:0;z-index:100;width:100%;height:100%}#auftakt-platte{position:fixed;inset:0;z-index:98;background:#c9f31d;mix-blend-mode:lighten;pointer-events:none;clip-path:inset(50%)}
-#auftakt-klein{position:fixed;z-index:97;pointer-events:none}.auftakt-baer .marke-oben img{visibility:hidden}
+#auftakt-klein{position:fixed;z-index:97;pointer-events:none}.auftakt-baer .marke-oben img{visibility:hidden}.auftakt .fahrer img,.auftakt .film img{display:none}
 </style>
 <script>
 (() => {
   let gesehen = true;
   try { gesehen = sessionStorage.auftakt; sessionStorage.auftakt = 1; } catch {}
   const intern = document.referrer.startsWith(location.origin + '/');
-  if (/[?&]auftakt\\b/.test(location.search) || !(gesehen || intern || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData)) document.documentElement.classList.add('auftakt');
+  if (/[?&]auftakt\\b/.test(location.search) || !(gesehen || intern || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || navigator.connection?.downlink < 2)) {
+    document.documentElement.classList.add('auftakt');
+    // Der Bär lädt zuerst, sonst kommt er im Handynetz zu spät und der Auftakt fällt aus. Die Bilder darunter warten so lange (display:none oben und loading="lazy").
+    const baer = window.auftaktBaer = new Image(); baer.fetchPriority = 'high'; baer.src = 'bilder/auftakt-baer.webp';
+    setTimeout(() => document.documentElement.classList.remove('auftakt'), 5000);
+  } else for (const n of ['aldo', 'micha', 'patrick']) new Image().src = 'bilder/druck-' + n + '.webp';
 })();
 </script>
 `;
@@ -33,8 +39,8 @@ export const auftaktKoerper = `<script>
   // Sekunden: Bär rollt herein, Tippen (Beginn und Abstand der Anschläge), Antritt und Druck, kleiner Bär fährt ins Logo, Schluss
   const REIN = .65, TIPP = .55, ANSCHLAG = .062, DRUCK = [1.5, 2.6], HEIM = [2.5, 3.2], ENDE = 3.3;
   const neu = (art, id) => { const e = document.createElement(art); e.id = id; e.setAttribute('aria-hidden', 'true'); return e; };
-  const leinwand = neu('canvas', 'auftakt'), platte = neu('div', 'auftakt-platte'), klein = neu('canvas', 'auftakt-klein'), baer = new Image();
-  klein.width = 220; klein.height = 194; klein.style.visibility = 'hidden'; baer.src = 'bilder/auftakt-baer.webp';
+  const leinwand = neu('canvas', 'auftakt'), platte = neu('div', 'auftakt-platte'), klein = neu('canvas', 'auftakt-klein'), baer = window.auftaktBaer;
+  klein.width = 220; klein.height = 194; klein.style.visibility = 'hidden';
   document.body.prepend(leinwand, platte, klein);
   const g = leinwand.getContext('2d'), kg = klein.getContext('2d'), buchstaben = ${JSON.stringify(buchstaben)}.map((d) => new Path2D(d));
   const klemme = (x) => Math.min(1, Math.max(0, x)), teil = (t, a, b) => klemme((t - a) / (b - a)), misch = (a, b, k) => a + (b - a) * k, weich = (k) => k * k * (3 - 2 * k), aus = (k) => 1 - (1 - k) ** 3;
@@ -122,6 +128,6 @@ export const auftaktKoerper = `<script>
   const los = () => { if (start || fertig) return; requestAnimationFrame((jetzt) => { if (fertig) return; start = jetzt; wurzel.classList.add('auftakt-baer'); zeichnen(jetzt); wurzel.classList.remove('auftakt'); }); };
   const gelesen = new Promise((r) => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', r, { once: true }); else r(); });
   Promise.all([baer.decode(), gelesen]).then(los, beenden);
-  setTimeout(() => { if (!start) beenden(); }, 1500);
+  setTimeout(() => { if (!start) { beenden(); baer.removeAttribute('src'); } }, 1200);
 })();
 </script>`;
