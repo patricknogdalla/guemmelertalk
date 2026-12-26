@@ -258,41 +258,53 @@ ${fuss()}
     f.addEventListener('focus', fotos);
     f.addEventListener('keydown', () => { zeiger = false; });
   }
-  // «Wie alles anfing»: Der Bär fährt einmal der Linie entlang, jede Station leuchtet auf, wenn er vorbeikommt, und die Folgenzahl zählt mit wie ein Kilometerzähler.
-  // Am Handy füllt sich die Linie beim Scrollen, am Schluss rollt der Bär hinter dem Knopf hervor. Mit «Bewegung reduzieren» steht alles fertig da.
+  // «Wie alles anfing»: Der Bär fährt der Linie entlang, jede Station leuchtet auf, wenn er vorbeikommt, und die Folgenzahl zählt mit wie ein Kilometerzähler.
+  // Ist der Abschnitt ganz aus dem Bild, geht alles auf Anfang, beim nächsten Hinscrollen fährt er wieder los.
+  // Am Handy folgt die Linie dem Scrollen vorwärts und rückwärts, am Schluss rollt der Bär hinter dem Knopf hervor. Mit «Bewegung reduzieren» steht alles fertig da.
   const weg = document.querySelector('.werdegang');
   if (weg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const liste = weg.querySelector('ol'), etappen = [...liste.children], letzte = etappen.at(-1), zahl = weg.querySelector('.zahl'), anzahl = zahl ? +zahl.textContent : 0;
-    const breit = matchMedia('(min-width:1001px)'), baer = document.createElement('i'), klemme = (x) => Math.min(1, Math.max(0, x));
-    let faehrt = false, gezaehlt = false;
+    const liste = weg.querySelector('ol'), etappen = [...liste.children], letzte = etappen.at(-1), knopf = weg.querySelector('.knopf'), zahl = weg.querySelector('.zahl'), anzahl = zahl ? +zahl.textContent : 0;
+    const breit = matchMedia('(min-width:1001px)'), baer = document.createElement('i'), klemme = (x) => Math.min(1, Math.max(0, x)), nichts = () => {};
+    let unterwegs = false, gezaehlt = false, haltBaer = nichts, haltZahl = nichts, hoehe = innerHeight, breite = innerWidth;
     baer.className = 'baer'; baer.setAttribute('aria-hidden', 'true');
     weg.classList.add('fahrt');
-    const fuellen = (li, f) => { if (f > (li.f || 0)) { li.f = f; li.style.setProperty('--f', f); li.classList.add('da'); } };
+    const fuellen = (li, f, da = f > 0) => { if (f !== li.f) { li.f = f; li.style.setProperty('--f', f); } li.classList.toggle('da', da); };
     const zaehlen = (k) => { if (zahl) zahl.textContent = String(Math.round(anzahl * k)).padStart(String(anzahl).length, '0'); };
-    const ablauf = (dauer, tun) => { let ab; const s = (t) => { ab ??= t; const k = klemme((t - ab) / dauer); tun(k); if (k < 1) requestAnimationFrame(s); }; requestAnimationFrame(s); };
+    const ablauf = (dauer, tun) => { let ab, aus = false; const s = (t) => { if (aus) return; ab ??= t; const k = klemme((t - ab) / dauer); tun(k); if (k < 1) requestAnimationFrame(s); }; requestAnimationFrame(s); return () => { aus = true; }; };
     const stellen = (rest, bild) => { baer.style.transform = 'translateX(' + -rest + 'px)'; baer.style.backgroundPositionX = Math.floor(bild) % 13 / 12 * 100 + '%'; };
+    const weglegen = () => { haltBaer(); haltBaer = nichts; unterwegs = false; baer.style.visibility = ''; };
+    const anfang = () => { weglegen(); haltZahl(); gezaehlt = false; zaehlen(1); etappen.forEach((li) => fuellen(li, 0)); };
     // Gleichmässig: von Station zu Station immer gleich lang (1,1 Sekunden), nach der letzten rollt der Bär sanft aus. Massgebend ist das Vorderrad.
     const quer = () => {
       const W = liste.clientWidth, links = liste.getBoundingClientRect().left, vorn = baer.offsetWidth * .19, orte = etappen.map((li) => li.offsetLeft - liste.offsetLeft), ziel = orte.at(-1);
       const feld = orte[1] - orte[0], tempo = feld / 1100, bremst = ziel + links + vorn, rest = W + links - bremst, dauer = (bremst + 2 * rest) / tempo;
-      gezaehlt = true; baer.style.visibility = 'visible';
-      ablauf(dauer, (k) => {
+      baer.style.visibility = 'visible';
+      haltBaer = ablauf(dauer, (k) => {
         const s = k * dauer * tempo, x = s - bremst, p = x < 0 ? s : bremst + x - x * x / (4 * rest), rad = p - links - vorn + vorn * klemme((p - bremst) / rest);
         stellen(W + links - p, p / feld * 18);
         etappen.forEach((li, i) => fuellen(li, klemme((rad - orte[i]) / (li !== letzte ? feld : W - ziel))));
         zaehlen(klemme(rad / ziel));
       });
     };
+    // Die Bildschirmhöhe bleibt fest, sonst springt die Linie, wenn am Handy die Adressleiste ein- und ausfährt. Eine Station erlischt etwas später, als sie aufleuchtet, damit nichts flackert.
     const hoch = () => {
-      if (breit.matches || faehrt) return;
-      for (const li of etappen) { const r = li.getBoundingClientRect(); fuellen(li, klemme((innerHeight * .72 - r.top) / r.height)); }
-      if (letzte.f && !gezaehlt) { gezaehlt = true; ablauf(1400, (k) => zaehlen(1 - (1 - k) ** 2)); }
-      if (letzte.f === 1) { faehrt = true; removeEventListener('scroll', hoch); const weit = liste.clientWidth - baer.offsetWidth - 20; baer.style.visibility = 'visible'; ablauf(2600, (k) => { const p = 1 - (1 - k) ** 2; stellen(weit * (1 - p), weit * p / 14); }); }
+      if (breit.matches) return;
+      for (const li of etappen) { const r = li.getBoundingClientRect(), f = (hoehe * .72 - r.top) / r.height; fuellen(li, klemme(f), f > (li.classList.contains('da') ? -.2 : 0)); }
+      if (letzte.f && !gezaehlt) { gezaehlt = true; haltZahl = ablauf(1400, (k) => zaehlen(1 - (1 - k) ** 2)); }
+      if (gezaehlt && !letzte.classList.contains('da')) { gezaehlt = false; haltZahl(); zaehlen(1); }
+      const k = knopf.getBoundingClientRect(), sicht = k.bottom > 0 && k.top < innerHeight + 20;
+      if (!sicht) weglegen();
+      else if (letzte.f === 1 && !unterwegs) { unterwegs = true; const weit = liste.clientWidth - baer.offsetWidth - 20; baer.style.visibility = 'visible'; haltBaer = ablauf(2600, (k) => { const p = 1 - (1 - k) ** 2; stellen(weit * (1 - p), weit * p / 14); }); }
     };
     // Die Bilder des Bären kommen erst, wenn man in die Nähe scrollt. Er fährt los, sobald sie bereit sind, spätestens nach 1,5 Sekunden.
-    const bereit = () => { const b = new Image(); b.src = getComputedStyle(baer).backgroundImage.slice(5, -2); return Promise.race([b.decode().catch(() => {}), new Promise((ja) => setTimeout(ja, 1500))]); };
-    new IntersectionObserver(([x], io) => { if (x.isIntersecting) { io.disconnect(); letzte.append(baer); addEventListener('scroll', hoch, { passive: true }); hoch(); } }, { rootMargin: '600px' }).observe(liste);
-    new IntersectionObserver(([x], io) => { if (x.isIntersecting && breit.matches && !faehrt) { io.disconnect(); faehrt = true; if (!baer.isConnected) letzte.append(baer); bereit().then(() => { if (breit.matches) quer(); else { faehrt = false; hoch(); } }); } }, { threshold: .6 }).observe(liste);
+    const bereit = () => { const b = new Image(); b.src = getComputedStyle(baer).backgroundImage.slice(5, -2); return Promise.race([b.decode().catch(nichts), new Promise((ja) => setTimeout(ja, 1500))]); };
+    const los = () => { if (!baer.isConnected) letzte.append(baer); unterwegs = true; const halt = haltBaer = () => { if (haltBaer === halt) haltBaer = nichts; }; bereit().then(() => { if (haltBaer === halt) quer(); }); };
+    new IntersectionObserver((e) => { const nah = e.at(-1).isIntersecting; if (nah && !baer.isConnected) letzte.append(baer); (nah ? addEventListener : removeEventListener)('scroll', hoch, { passive: true }); hoch(); }, { rootMargin: '600px' }).observe(weg);
+    new IntersectionObserver((e) => { for (const x of e) if (breit.matches && !x.isIntersecting) anfang(); }).observe(weg);
+    new IntersectionObserver((e) => { if (e.at(-1).intersectionRatio >= .6 && breit.matches && !unterwegs) los(); }, { threshold: .6 }).observe(liste);
+    addEventListener('resize', () => { if (innerWidth !== breite) { breite = innerWidth; hoehe = innerHeight; hoch(); } });
+    // Wird das Fenster schmal oder breit gezogen, steht der Abschnitt fertig da.
+    breit.addEventListener('change', () => { anfang(); etappen.forEach((li) => fuellen(li, 1)); unterwegs = gezaehlt = true; if (baer.isConnected) { baer.style.visibility = 'visible'; stellen(0, 0); } hoch(); });
   }
   // Spotify-Player erst zeigen, wenn er sich bereit meldet. Bis dahin und bei einer Störung bleibt das Bild stehen.
   addEventListener('message', (m) => {
