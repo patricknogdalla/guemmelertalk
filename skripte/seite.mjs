@@ -34,7 +34,8 @@ export const film = (f) => f.video
   ? `<div class="film" data-video="${e(f.video)}"><button type="button"><img src="https://i.ytimg.com/vi/${e(f.video)}/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg>Video abspielen</span></button></div>`
   : `<div class="film"><img src="bilder/gruppe.webp" alt="Micha, Patrick und Aldo im Podcast-Studio" loading="lazy"></div>`;
 
-const karte = (f, i) => `<a class="karte" href="${e(f.link)}" target="_blank" rel="noopener" data-text="${e(falten(`${f.roh} ${datum(f.datum)} folge ${f.nummer}`))}"${i > 3 || i === 0 ? ' hidden' : ''}><span class="oben"><span>Folge ${f.nummer}</span><span>${f.minuten} Min.</span></span><span><strong>${e(f.titel)}${f.zusatz ? ` – ${e(f.zusatz)}` : ''}</strong><span class="tag">${datum(f.datum)}</span></span></a>`;
+// Die Karten führen auf die eigene Seite der Folge, dort stehen Beschreibung, Kapitel und alle Wege zum Hören.
+const karte = (f, i) => `<a class="karte" href="folgen/${e(f.slug)}/" data-text="${e(falten(`${f.roh} ${datum(f.datum)} folge ${f.nummer}`))}"${i > 3 || i === 0 ? ' hidden' : ''}><span class="oben"><span>Folge ${f.nummer}</span><span>${f.minuten} Min.</span></span><span><strong>${e(f.titel)}${f.zusatz ? ` – ${e(f.zusatz)}` : ''}</strong><span class="tag">${datum(f.datum)}</span></span></a>`;
 
 // Folgen werden über ihre feste Kennung verlinkt. Verschwindet eine aus dem Feed, fällt nur der Link weg.
 const projekt = (p, folgen) => {
@@ -84,7 +85,9 @@ header .ig{display:flex;padding:11px;margin:0 -11px}header .ig .z{width:26px;hei
 @media (max-width:400px){header nav{font-stretch:90%}}
 @media (max-width:350px){header .marke-oben{gap:8px}header .marke-oben img{height:54px}header .wort{height:36px}}
 .start{padding:28px var(--rand) 40px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
-h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
+h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.rein{flex:0 1 500px}.hoeren{display:flex;gap:10px;margin-top:22px}.hoeren .knopf{padding:0 18px;white-space:nowrap}.hoeren i{font-style:normal}
+/* Handy: die drei Wege zum Hören gleich breit in einer Zeile, damit die Fahrer weiterhin im ersten Bild sind. */
+@media (max-width:640px){.rein{flex-basis:100%}.hoeren{gap:8px}.hoeren .knopf{flex:1 1 0;justify-content:center;gap:7px;min-height:48px;padding:0 4px;font-size:15px}.hoeren .z{width:18px;height:18px}.hoeren i{display:none}}@media (max-width:350px){.hoeren{gap:6px}.hoeren .knopf{gap:5px;padding:0 2px;font-size:14px}}
 .fahrerfeld{display:flex}.fahrer{position:relative;flex:1 1 0;min-width:0;height:clamp(300px,44vw,640px);overflow:hidden}.fahrer:hover{opacity:1}
 .fahrer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fahrer .foto{object-position:50% 12%;opacity:0;transition:opacity .35s}.fahrer.offen .foto,.fahrer:focus-visible .foto{opacity:1}
 .lauf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none}.lauf.da{opacity:1}
@@ -95,7 +98,7 @@ h1{flex:1 1 560px;font-size:clamp(34px,5.4vw,80px)}.start p{flex:0 1 380px}
 .dunkel{background:var(--d);color:#fff}
 .neu{padding:clamp(40px,5vw,72px) var(--rand) 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px}
 .neu>div:first-child{flex:1 1 560px;min-width:0}.neu h2{font-size:clamp(34px,5.4vw,80px);margin-top:14px}.neu .marke{color:var(--l);font-weight:600}.neu .zusatz{margin-top:14px;font-weight:600;font-size:clamp(18px,1.6vw,23px)}
-.knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px}@media (max-width:640px){.neu .knoepfe{flex:1 1 100%;flex-wrap:nowrap}.neu .knopf{flex:1 1 0;justify-content:center;gap:8px;padding:0 4px;white-space:nowrap}}
 .film{position:relative;margin:0 auto;width:min(100%,calc(86vh*16/9));aspect-ratio:16/9;background:#000;overflow:hidden}
 .film>img,.film button img,.film iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 /* Handy: Player grösser laden und auf 70 % verkleinern, sonst deckt der Werbehinweis von YouTube das halbe Bild zu. Der Hinweis bleibt sichtbar (Pflicht). */
@@ -157,6 +160,7 @@ footer{padding:48px var(--rand);display:flex;flex-wrap:wrap;gap:32px;align-items
 .weiter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:0 var(--rand) clamp(56px,7vw,104px)}.weiter .karte{min-height:0}
 .liste h2{margin:clamp(40px,5vw,72px) 0 12px}.liste ul{list-style:none;margin:0;padding:0}.liste li{border-top:2px solid var(--k)}.liste li a{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;padding:14px 0;text-decoration:none}.liste strong{font-size:19px;line-height:1.3}
 @media (max-width:760px){.weiter{grid-template-columns:minmax(0,1fr)}.liste li a{grid-template-columns:minmax(0,1fr)}}
+.folgt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;margin:0 var(--rand) clamp(40px,5vw,72px);padding:28px clamp(20px,2.6vw,40px);background:var(--l)}.folgt h2{font-size:clamp(22px,2.2vw,32px)}.folgt p{margin-top:8px}@media (max-width:400px){.folgt .knopf{width:100%;justify-content:center;padding:0 8px}}
 .platz{margin-top:36px}.platz a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .wege>div{justify-content:flex-start;padding-top:clamp(56px,7vw,104px);padding-bottom:clamp(56px,7vw,104px)}
 .buchen{padding-bottom:clamp(44px,5vw,72px)}.buchen>div{flex:0 1 440px}.buchen p{font-size:18px}.buchen .knoepfe{margin-top:24px}
@@ -186,9 +190,9 @@ export function seite(folgen, partnerListe, projekte = [], team = [], gaeste = [
     { '@type': 'PodcastSeries', '@id': PODCAST_ID, name: 'Gümmeler Talk', description: beschreibung, url: ADRESSE, image: `${ADRESSE}bilder/teilen.jpg`, inLanguage: 'gsw', genre: 'Radsport', webFeed: 'https://anchor.fm/s/e9ae1778/podcast/rss', author: { '@id': `${ADRESSE}#team` }, sameAs: [L.spotify, L.youtube, L.apple] }] };
   return `${kopf({ titel: 'Gümmeler Talk – Schweizer Radsport-Podcast auf Mundart', beschreibung, ld, auftakt: true })}
 <main>
-<section><div class="start"><h1>Der Mundart-Podcast rund ums Rennvelo</h1><p>Jeden Donnerstag reden Aldo, Micha und Patrick über Rennen, Profis und Material, über Gravel und Jedermann-Rennen. Mit Fachwissen, Humor und der einen oder anderen Anekdote.</p></div>
+<section><div class="start"><h1>Der Mundart-Podcast rund ums Rennvelo</h1><div class="rein"><p>Jeden Donnerstag reden Aldo, Micha und Patrick über Rennen, Profis und Material, über Gravel und Jedermann-Rennen. Mit Fachwissen, Humor und der einen oder anderen Anekdote.</p><div class="hoeren">${knopf('Spotify', L.spotify, 'voll', 'sp')}${knopf('YouTube', L.youtube, '', 'yt')}${knopf('Apple<i> Podcasts</i>', L.apple, '', 'ap')}</div></div></div>
 <div class="fahrerfeld">${fahrer('Aldo', '50% 45%')}${fahrer('Micha', '50% 20%')}${fahrer('Patrick', '60% 20%')}</div></section>
-<section class="dunkel" id="neu"><div class="neu"><div><p class="marke">Neueste Folge, ${datum(n.datum)}, ${n.minuten} Minuten</p><h2>${e(n.titel)}</h2>${n.zusatz ? `<p class="zusatz">${e(n.zusatz)}</p>` : ''}${n.slug ? `<a class="worum" href="folgen/${n.slug}/">Worum es in der Folge geht</a>` : ''}</div><div class="knoepfe">${knopf('Folge hören', n.link, 'lime', 'sp')}${knopf('YouTube', n.video ? `https://www.youtube.com/watch?v=${n.video}` : L.youtube, '', 'yt')}${knopf('Apple Podcasts', L.apple, '', 'ap')}</div></div>
+<section class="dunkel" id="neu"><div class="neu"><div><p class="marke">Neueste Folge, ${datum(n.datum)}, ${n.minuten} Minuten</p><h2>${e(n.titel)}</h2>${n.zusatz ? `<p class="zusatz">${e(n.zusatz)}</p>` : ''}${n.slug ? `<a class="worum" href="folgen/${n.slug}/">Worum es in der Folge geht</a>` : ''}</div><div class="knoepfe">${knopf('Folge hören', n.link, 'lime', 'sp')}${knopf('YouTube', n.video ? `https://www.youtube.com/watch?v=${n.video}` : L.youtube, '', 'yt')}</div></div>
 ${film(n)}</section>
 <section class="dunkel partner" id="unsere-partner"><h2>Unsere Partner</h2><ul>${partnerListe.map(partner).join('')}</ul><p class="platz">Deine Marke fehlt hier? <a href="buchen.html#werbung">So wirbst du bei uns</a></p></section>
 <section class="folgen" id="folgen"><div class="kopf"><h2>${anzahl} Folgen zum Nachhören</h2><label class="suche">Folge suchen<input id="suche" type="search" placeholder="Gast, Rennen oder Thema" autocomplete="off"></label></div>

@@ -25,6 +25,7 @@ export function folgenseite(f, davor, danach) {
 <div class="knoepfe">${knopf('Folge hören', f.link, 'voll', 'sp')}${f.video ? knopf('YouTube', `https://www.youtube.com/watch?v=${f.video}`, '', 'yt') : ''}${knopf('Apple Podcasts', L.apple, '', 'ap')}</div></div>
 ${f.video ? `<div class="dunkel">${film(f)}</div>` : ''}
 ${f.inhalt.teile.length || kapitel ? `<div class="inhalt">${f.inhalt.teile.length ? `<div><h2>Worum es geht</h2>${f.inhalt.teile.map(absatz).join('\n')}</div>` : ''}${kapitel ? `<div><h2>Kapitel</h2><ol class="kapitel">${kapitel}</ol></div>` : ''}</div>` : ''}</article>
+<aside class="folgt"${f.inhalt.teile.length || kapitel ? '' : ' style="margin-top:clamp(40px,5vw,72px)"'}><div><h2>Mehr davon zwischen den Folgen?</h2><p>Ausschnitte, Verlosungen und deine Fragen an uns.</p></div>${knopf('@guemmelertalk auf Instagram', L.instagram, 'voll', 'ig')}</aside>
 <nav class="weiter" aria-label="Weitere Folgen">${davor ? karte(davor, 'Folge davor') : ''}${danach ? karte(danach, 'Folge danach') : ''}</nav></main>
 ${fuss()}
 ${f.video ? `<script>
